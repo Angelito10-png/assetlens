@@ -86,7 +86,7 @@ const en = {
   // ---- radar & compare ----
   factorProfile: "Factor profile",
   radarNote: "Each axis is a factor score from 0 (centre) to 10",
-  radarAria: "Radar chart of the seven factor scores, 0 to 10",
+  radarAria: "Radar chart of the factor scores, 0 to 10",
   radarFoot: "Hollow points mark factors with no data. Hover or focus a point for its value.",
   compareCoins: "Compare coins",
   scoredCustom: "Scored with your custom weights",
@@ -168,7 +168,7 @@ const en = {
   catOpenAria: (name) => `Open the analysis of ${name}`,
   n_marketOnly: "Not loaded in the quick score.",
 
-  methodIntro: "Each of seven factors gets a 0 to 10 sub-score from live data using fixed thresholds. Your profile sets how much each factor counts. The weighted average is mapped onto 1 to 10. Factors with no data are skipped and their weight is shared among the rest; the coverage figure shows how much of the weight had data.",
+  methodIntro: "Each of eight factors gets a 0 to 10 sub-score from live data using fixed thresholds. Your profile sets how much each factor counts. The weighted average is mapped onto 1 to 10. Factors with no data are skipped and their weight is shared among the rest; the coverage figure shows how much of the weight had data.",
   profileWeights: "Profile weights",
   thresholds: "Thresholds.",
   thresholdsBody: "Examples: rank #1 scores 10 and #1000 scores 4; daily volume of 8 to 40% of market cap scores 10; 95% of supply circulating scores 10; fully diluted value at 4x market cap scores 0; 8+ years old scores 10; 200+ commits in four weeks scores 10.",
@@ -349,7 +349,7 @@ const el = {
 
   factorProfile: "Προφίλ παραγόντων",
   radarNote: "Κάθε άξονας είναι το σκορ ενός παράγοντα, από 0 (κέντρο) έως 10",
-  radarAria: "Διάγραμμα ραντάρ με τα σκορ των επτά παραγόντων, από 0 έως 10",
+  radarAria: "Διάγραμμα ραντάρ με τα σκορ των παραγόντων, από 0 έως 10",
   radarFoot: "Τα κούφια σημεία δείχνουν παράγοντες χωρίς δεδομένα. Πέρασε τον δείκτη πάνω από ένα σημείο για την τιμή του.",
   compareCoins: "Σύγκριση νομισμάτων",
   scoredCustom: "Με τα δικά σου βάρη",
@@ -430,7 +430,7 @@ const el = {
   catOpenAria: (name) => `Άνοιξε την ανάλυση του ${name}`,
   n_marketOnly: "Δεν φορτώνεται στο γρήγορο σκορ.",
 
-  methodIntro: "Καθένας από τους επτά παράγοντες παίρνει σκορ 0 έως 10 από ζωντανά δεδομένα, με σταθερά όρια. Το προφίλ σου ορίζει πόσο μετρά κάθε παράγοντας. Ο σταθμισμένος μέσος μετατρέπεται σε κλίμακα 1 έως 10. Παράγοντες χωρίς δεδομένα παραλείπονται και το βάρος τους μοιράζεται στους υπόλοιπους· η κάλυψη δεδομένων δείχνει πόσο από το βάρος είχε δεδομένα.",
+  methodIntro: "Καθένας από τους οκτώ παράγοντες παίρνει σκορ 0 έως 10 από ζωντανά δεδομένα, με σταθερά όρια. Το προφίλ σου ορίζει πόσο μετρά κάθε παράγοντας. Ο σταθμισμένος μέσος μετατρέπεται σε κλίμακα 1 έως 10. Παράγοντες χωρίς δεδομένα παραλείπονται και το βάρος τους μοιράζεται στους υπόλοιπους· η κάλυψη δεδομένων δείχνει πόσο από το βάρος είχε δεδομένα.",
   profileWeights: "Βάρη ανά προφίλ",
   thresholds: "Όρια.",
   thresholdsBody: "Παραδείγματα: η κατάταξη #1 παίρνει 10 και η #1000 παίρνει 4· ημερήσιος όγκος 8 έως 40% της κεφαλαιοποίησης παίρνει 10· 95% της προσφοράς σε κυκλοφορία παίρνει 10· πλήρως αραιωμένη αξία 4 φορές την κεφαλαιοποίηση παίρνει 0· 8+ χρόνια ζωής παίρνει 10· 200+ commits σε τέσσερις εβδομάδες παίρνει 10.",

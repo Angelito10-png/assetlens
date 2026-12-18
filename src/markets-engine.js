@@ -41,7 +41,7 @@ export function normalizeAsset(entry, kind) {
   const eps = num(f.eps);
   return {
     ...base, sector: entry.sector || (s && s[2]) || null, assetClass: "equity", cik: entry.cik || null,
-    mcap, revenue: num(f.revenue), netIncome: num(f.netIncome), opIncome: num(f.opIncome), eps, fcf: num(f.fcf),
+    mcap, shares: num(f.shares), revenue: num(f.revenue), netIncome: num(f.netIncome), opIncome: num(f.opIncome), eps, fcf: num(f.fcf),
     equity: num(f.equity), assets: num(f.assets), cash: num(f.cash), debt: num(f.debt),
     revGrowth: num(f.revGrowth), revCagr3: num(f.revCagr3), epsGrowth: num(f.epsGrowth),
     periodEnd: f.periodEnd || null, hasFin: num(f.revenue) !== null || num(f.netIncome) !== null,

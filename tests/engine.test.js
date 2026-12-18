@@ -47,7 +47,7 @@ test("normalize falls back to a flat /coins/markets row", () => {
 });
 
 test("every profile yields a score between 1 and 10 with weights summing to 100", () => {
-  const c = E.normalize(bigCoin, null, gh);
+  const c = E.normalize(bigCoin, null, gh, { defiLoaded: true }); // not a DeFi protocol: that factor doesn't apply
   for (const [k, p] of Object.entries(E.PROFILES)) {
     assert.equal(Object.values(p.weights).reduce((a, b) => a + b, 0), 100, k);
     const r = E.score(c, k);

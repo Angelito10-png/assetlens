@@ -29,13 +29,17 @@ Screenshots, the video and the GIF are made by a GitHub Actions workflow (`.gith
 
 ## Highlights
 
-- **Explainable scores.** Seven crypto factors, and separate factor sets for stocks, ETFs and commodity funds, each scored 0 to 10 with fixed, documented thresholds and weighted by profile. Missing data is skipped and shown as coverage, never silently counted as zero.
+- **Explainable scores.** Eight crypto factors, and separate factor sets for stocks, ETFs and commodity funds, each scored 0 to 10 with fixed, documented thresholds and weighted by profile. Missing data is skipped and shown as coverage, never silently counted as zero.
 - **Three profiles, one asset.** The same coin or stock is judged differently for an aggressive, defensive or long-term investor, and you can tune the weights with sliders.
 - **Honest backtest.** Coins are re-scored on past dates using only what was known then, split into thirds, and compared with Bitcoin over the next 90 days. The page states the method's limits: survivorship bias, overlapping windows and the one-year data window.
 - **Portfolio analyst.** Rule-based and unit-tested. It looks through funds into their holdings, measures volatility from the covariance of weekly returns, flags concentration, overlap and fees, and charts today's mix against the S&P 500 over 1, 3 or 5 years.
 - **Learn to invest.** Strategies in plain words, a monthly-investing calculator, and a backtest of monthly investing on real fund prices.
 - **Help assistant.** A "?" on every page answers from the app's own bilingual help text. Signed-in users get AI answers through a Supabase Edge Function that keeps the key server-side, grounds answers in the help text and the page on screen, refuses buy or sell advice, and limits each user to a set number of questions a day.
 - **Accounts.** Optional email sign-in (Supabase, row-level security) syncs the portfolio, watchlists and plans across devices.
+- **Fair value for stocks.** A two-stage discounted cash flow model on each company's SEC filings gives a cautious, base and optimistic value per share; type the price and see where it sits. Banks use earnings, heavy-investment years meet halfway between earnings and cash flow, and every assumption is shown.
+- **Contract safety for tokens.** Tokens on Ethereum, BNB Chain, Base, Arbitrum, Polygon and other EVM chains are checked live with GoPlus Security for honeypots, trading taxes, unpublished code and owner powers. Serious findings become red flags and cap the score.
+- **Real use for DeFi.** A DefiLlama snapshot, rebuilt on every deploy, adds deposits (TVL), fees, revenue and the deposit trend to the score of DeFi protocols. Blockchains show the same figures without a score, and coins it doesn't apply to aren't penalised.
+- **Installable and shareable.** A web app manifest and a service worker make Zygos installable on phones and desktops and let visited pages open offline. Every score has a Share button that draws a 1200×630 image card in the browser for LinkedIn or X, and every page has a link preview image.
 - **Built to be shared.** Every view is a URL (`?coin=ethereum&profile=defensive&vs=solana`), works in English and Greek, and in light and dark themes.
 
 ## Architecture
@@ -50,9 +54,10 @@ flowchart LR
     SEC["fetch-markets.mjs<br/>SEC EDGAR filings"] --> MJ[(markets.json)]
     NEWS["fetch-news.mjs<br/>RSS / CryptoPanic"] --> NJ[(news.json)]
     BT["fetch-backtest.mjs<br/>weekly, CoinGecko"] --> BJ[(backtest.json)]
+    DF["fetch-defi.mjs<br/>DefiLlama"] --> DJ[(defi.json)]
   end
-  MJ & NJ & BJ --> PAGES["GitHub Pages"] --> UI
-  UI -- "live, keyless" --> CG["CoinGecko · GitHub · alternative.me"]
+  MJ & NJ & BJ & DJ --> PAGES["GitHub Pages"] --> UI
+  UI -- "live, keyless" --> CG["CoinGecko · GitHub · alternative.me · GoPlus"]
   UI -- "visitor's own key" --> AV["Alpha Vantage prices"]
   UI -- "sign-in, sync" --> SB["Supabase<br/>Auth + Postgres (RLS)"]
   HB -- "signed in" --> FN["Edge Function ask<br/>daily limit"] --> GM["Google Gemini"]
@@ -69,6 +74,8 @@ The scoring engines are pure functions with no DOM or network access, so every r
 | SEC EDGAR | Company financial statements | Free, built into `markets.json` by the deploy job | No browser access (no CORS), so it is snapshotted at build time; a few companies file under unusual tags |
 | Alpha Vantage | Weekly stock and ETF prices | Visitor's own free key (25 calls a day) | Free prices can't be republished, so each visitor uses their own key; prices are cached for 20 hours |
 | alternative.me | Crypto Fear & Greed index | Free | None in practice |
+| DefiLlama | Deposits (TVL), fees and revenue of DeFi protocols and chains | Free, no key; built into `defi.json` by the deploy job | Its full lists are megabytes, so the build boils them down to one small record per coin; if DefiLlama is down, the last published file is kept |
+| GoPlus Security | Token contract safety checks | Free public API, from the browser | A few calls a minute without a key: answers are cached for 6 hours; when it doesn't answer, the panel says so and the score is unchanged |
 | RSS feeds, CryptoPanic | Headlines | Built into `news.json` | CryptoPanic blocks GitHub's servers, so the RSS feeds carry the hosted demo |
 | Supabase | Accounts, sync, AI question counts | Free tier | Row-level security; the AI key stays in an Edge Function secret |
 | Google Gemini | AI answers in the help assistant | Free tier, server-side only | Daily limit per user; the app falls back to its own help text |
@@ -112,18 +119,20 @@ Accounts and AI answers are optional; see [Accounts](#accounts) and [Help assist
 
 1. You pick a coin (any of the thousands listed on CoinGecko) and an investor profile.
 2. The app loads live market data from CoinGecko, then finds the project's main GitHub repository and loads its commit, contributor and star counts.
-3. Seven factors are scored from 0 to 10 with fixed, documented thresholds.
+3. Eight factors are scored from 0 to 10 with fixed, documented thresholds. The eighth, **real use (DeFi)**, applies only to DeFi protocols and comes from a DefiLlama snapshot.
 4. Your profile decides how much each factor counts. The weighted average becomes a 1 to 10 score with a verdict (strong fit, good fit, mixed, weak fit, poor fit).
 5. You get risk flags, recommendations for your profile, and the same coin's score under the other two profiles.
 6. **Adjust weights** with sliders and watch the score recompute live, or start from any profile and tune it.
-7. A **radar chart** shows the coin's shape across the seven factors at a glance.
+7. A **radar chart** shows the coin's shape across the factors at a glance.
 8. **Compare** up to three coins side by side: overlaid radar shapes plus a table of every score, with the best value in each row marked.
 9. **English and Greek.** Every text, including factor explanations, risk flags and recommendations, comes from a translation dictionary (`src/i18n.js`). The language follows your browser and can be switched at any time.
 10. **Light and dark themes**, following your system setting or chosen by hand.
 11. **Profile quiz.** Not sure which profile fits you? Five questions (reaction to a 40% drop, time horizon, goal, preferred kind of coin, how you manage a position) pick one, show how your answers split, and apply it in one click.
 12. **Watchlist.** Star any coin to keep it in a list saved in your browser. The star at the top right opens the list in a side panel, which shows each coin's price, daily change and score for your current profile (or custom weights), best first, and refreshes all prices with a single API call.
 13. **Categories menu.** Layer 1, Layer 2, DeFi, RWA, AI, Meme, Gaming, DePIN, Oracles, Privacy and Stablecoins. Each opens the top 50 coins of that CoinGecko category with price, daily change and a quick score for your profile (market data only, one API call per category), sortable by market cap or score. Click a coin for its full analysis.
-14. **Latest news** for the selected coin: recent headlines from CryptoPanic and major crypto news sites, refreshed every 3 hours.
+14. **Contract safety check** for tokens on EVM chains (GoPlus Security): honeypot, taxes, published code, owner powers and holder concentration. A honeypot or a sell tax of 50% or more caps the score at 2.0; other serious findings cap it at 4.5.
+15. **Share** button: draws an image card of the score in the browser and offers the phone's share sheet, a download or the link.
+16. **Latest news** for the selected coin: recent headlines from CryptoPanic and major crypto news sites, refreshed every 3 hours.
 
 Results are shareable: the URL carries the coin, profile, custom weights and compared coins, for example `?coin=ethereum&profile=defensive&vs=solana,chainlink&lang=el`.
 
@@ -139,21 +148,24 @@ On wide screens every page has two side columns. On smaller screens they move be
 | Factor | What it measures | Aggressive | Defensive | Long-term |
 |---|---|---:|---:|---:|
 | Market size & liquidity | Market-cap rank, daily volume relative to market cap | 10% | 25% | 15% |
-| Tokenomics & dilution | Share of supply circulating, fully diluted value vs market cap, supply cap | 15% | 15% | 25% |
-| Price momentum | 7-day, 30-day and 1-year price change | 30% | 5% | 5% |
-| Stability & drawdown | Distance from all-time high, daily range, weekly swing | 5% | 25% | 10% |
-| Team & development | GitHub commits (4 weeks), contributors, stars, last push | 20% | 10% | 25% |
-| Track record | Years since launch | 5% | 20% | 15% |
-| Community & sentiment | CoinGecko watchlists, positive sentiment votes | 15% | 0% | 5% |
+| Tokenomics & dilution | Share of supply circulating, fully diluted value vs market cap, supply cap | 15% | 15% | 20% |
+| Price momentum | 7-day, 30-day and 1-year price change | 25% | 5% | 5% |
+| Stability & drawdown | Distance from all-time high, daily range, weekly swing | 5% | 20% | 10% |
+| Team & development | GitHub commits (4 weeks), contributors, stars, last push | 20% | 10% | 20% |
+| Track record | Years since launch | 5% | 15% | 10% |
+| Community & sentiment | CoinGecko watchlists, positive sentiment votes | 10% | 0% | 5% |
+| Real use (DeFi) | DefiLlama: price-to-fees, revenue yield, deposits (TVL) vs market cap, 30-day TVL trend. DeFi protocols only | 10% | 10% | 15% |
 
 Design choices worth calling out:
 
 - **Missing data is skipped, not punished.** If a source fails or doesn't report a value, that factor is dropped and its weight is shared among the rest. The page shows a data-coverage figure so you know how complete the score is.
 - **Absence of code is information.** A coin that lists no public repository scores 0 on development, and its long-term score is capped at 6.
 - **Profile rules.** Defensive scores are capped at 5 outside the top 100 coins.
+- **Not applicable is not missing.** Real use (DeFi) only applies to DeFi protocols. For other coins it is left out without lowering data coverage; blockchains show their fees and deposits for context without a score.
+- **Contract red flags cap the score.** A honeypot or a sell tax of 50% or more caps any profile at 2.0, other serious contract findings at 4.5.
 - **Final score = 1 + 0.9 × weighted average**, so the scale runs from 1 to 10.
 
-Limits: neither source says who runs a project, so GitHub activity stands in for team credibility. The app cannot detect anonymous teams, past scandals, missing audits or token unlock dates.
+Limits: neither source says who runs a project, so GitHub activity stands in for team credibility. The app cannot detect anonymous teams, past scandals, missing audits or token unlock dates. The contract check is automated and only covers EVM tokens.
 
 ### Score backtest: did high scores pay off?
 
@@ -192,6 +204,8 @@ The same tools as the crypto section (profiles, weight sliders, radar, side-by-s
 | Dividend | Yield and payout ratio | 0% | 15% | 5% |
 | Momentum | 3, 6 and 12-month return, position vs the 40-week average | 30% | 0% | 5% |
 | Risk | Volatility, drawdown, beta | 10% | 15% | 5% |
+
+**Fair value estimate.** Under the scorecard, each stock gets a two-stage discounted cash flow value per share (`src/fairvalue.js`): twelve months of free cash flow (net income for banks; the average of the two in a heavy-investment year), grown at the recent sales growth kept between 0% and 20% for 5 years, faded to 2.5% by year 10, plus a terminal value, discounted at 7.5% to 9.5% by sector, plus cash minus debt. Cautious and optimistic cases halve or raise growth by half and move the discount rate by a point. The visitor types the price (or it comes from their Alpha Vantage key) to see where it sits. It is shown next to the score, not mixed into it.
 
 **ETFs** are scored on what matters for a fund:
 

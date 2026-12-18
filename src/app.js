@@ -1,5 +1,7 @@
 import * as E from "./engine.js?v=__V__";
-import { topCoins, coinInfo, searchCoins, githubActivity, newsFeed, marketsFor, categoryCoins, ApiError } from "./api.js?v=__V__";
+import { topCoins, coinInfo, searchCoins, githubActivity, newsFeed, marketsFor, categoryCoins, defiSnapshot, tokenSecurity, ApiError } from "./api.js?v=__V__";
+import { pickContract, securityReport } from "./security.js?v=__V__";
+import { shareButton } from "./share.js?v=__V__";
 import { t, setLang, getLang } from "./i18n.js?v=__V__";
 import "./i18n-markets.js?v=__V__"; // section names for the top navigation
 import { QUESTIONS, PROFILE_KEYS, quizResult } from "./quiz.js?v=__V__";
@@ -92,7 +94,7 @@ async function resolveId(text) {
 
 /** Load one coin (market data + GitHub activity) and normalise it. GitHub failures never fail the coin. */
 async function loadCoin(id, onStep) {
-  const info = await coinInfo(id);
+  const [info, defi] = await Promise.all([coinInfo(id), defiSnapshot()]);
   const row = (coins.find((c) => c.id === id) || {}).row;
   if (onStep) onStep(t("loadingGithub"));
   let gh = null, ghStatus = "ok";
@@ -102,9 +104,20 @@ async function loadCoin(id, onStep) {
   } catch (e) {
     ghStatus = e instanceof ApiError && e.kind === "rate_limit" ? "rate_limit" : "error";
   }
+  // Contract safety (GoPlus). A failure here never fails the coin either.
+  const target = pickContract(info.platforms, info.asset_platform_id);
+  let sec = target.native ? { state: "native" } : target.unsupported ? { state: "unsupported", list: target.unsupported } : null;
+  if (!sec) {
+    if (onStep) onStep(t("sec_loading"));
+    try {
+      const raw = await tokenSecurity(target.chainId, target.address);
+      sec = raw ? { state: "ok", target, report: securityReport(raw) } : { state: "none", target };
+    } catch { sec = { state: "error", target }; }
+  }
+  const defiRec = defi && defi.coins ? defi.coins[info.id] || null : null;
   return {
-    c: E.normalize(info, row, gh),
-    meta: { loadedAt: new Date(), ghStatus, logo: safeUrl((info.image || {}).small), cgUrl: `https://www.coingecko.com/en/coins/${encodeURIComponent(info.id)}`, ghUrl: gh ? safeUrl(gh.url) : null },
+    c: E.normalize(info, row, gh, { defi: defiRec, defiLoaded: !!defi, security: sec.report || null }),
+    meta: { loadedAt: new Date(), ghStatus, sec, defiUpdated: defi ? defi.updated : null, logo: safeUrl((info.image || {}).small), cgUrl: `https://www.coingecko.com/en/coins/${encodeURIComponent(info.id)}`, ghUrl: gh ? safeUrl(gh.url) : null, llamaUrl: defiRec && defiRec.kind === "protocol" && defiRec.slug ? `https://defillama.com/protocol/${encodeURIComponent(defiRec.slug)}` : defiRec ? `https://defillama.com/chain/${encodeURIComponent(defiRec.slug || defiRec.name)}` : null },
   };
 }
 
@@ -259,7 +272,7 @@ function render() {
   const badge = meta.logo ? el("img", { class: "logo", src: meta.logo, alt: "", width: 40, height: 40 }) : el("div", { class: "mono-badge" }, c.symbol.slice(0, 4));
   const card = el("div", { class: "panel scorecard" },
     el("div", { class: "coin-id" }, badge, el("div", { style: "text-align:left" }, el("h2", {}, c.name), el("div", { class: "muted mono", style: "font-size:.8rem" }, c.symbol + (c.rank ? " · " + t("rank", c.rank) : "")))),
-    watchButton(c),
+    el("div", { class: "card-actions" }, watchButton(c), shareButton(() => ({ name: c.name, symbol: c.symbol, kind: t("nav_crypto"), score: r.total, vKey, verdict: vText, who, factors: r.factors, logo: meta.logo, url: location.href }))),
     dial(r.total, vKey),
     el("span", { class: "pill v-" + vKey }, t("fitFor", vText, who)),
     r.caps.length ? el("p", { class: "caps" }, ...r.caps) : null,
@@ -284,8 +297,8 @@ function render() {
       const notes = f.key === "development" && f.score === null && ghNote ? [ghNote] : f.notes;
       return el("div", { class: "frow" + (f.weight === 0 || f.score === null ? " off" : "") },
         el("div", { class: "fname" }, el("h3", {}, f.name), el("p", {}, f.what)),
-        el("div", { class: "fscore" }, el("span", { class: "n" }, f.score === null ? t("noDataShort") : f.score.toFixed(1) + " / 10"), f.score === null ? null : el("div", { class: "bar10" }, el("i", { class: barClass(f.score), style: `width:${f.score * 10}%` }))),
-        el("div", { class: "fw" }, f.weight === 0 ? "0%" : Math.round(f.effWeight) + "%", el("small", {}, f.weight === 0 ? t("notUsed") : f.score === null ? t("skipped") : t("pts", (f.contrib * 0.9).toFixed(2)))),
+        el("div", { class: "fscore" }, el("span", { class: "n" }, f.score === null ? t(f.na ? "notApplicable" : "noDataShort") : f.score.toFixed(1) + " / 10"), f.score === null ? null : el("div", { class: "bar10" }, el("i", { class: barClass(f.score), style: `width:${f.score * 10}%` }))),
+        el("div", { class: "fw" }, f.weight === 0 ? "0%" : Math.round(f.effWeight) + "%", el("small", {}, f.weight === 0 ? t("notUsed") : f.score === null ? t(f.na ? "notApplicableNote" : "skipped") : t("pts", (f.contrib * 0.9).toFixed(2)))),
         el("div", { class: "fwhy" }, el("ul", {}, ...notes.map((n) => el("li", {}, n))), f.inputs.length ? el("div", { class: "inputs" }, ...f.inputs.map(([k, v]) => el("span", {}, k + " ", el("b", {}, v)))) : null),
       );
     }),
@@ -297,6 +310,7 @@ function render() {
   $("result").replaceChildren(el("div", { style: "display:grid;gap:20px" },
     el("div", { class: "hero" }, card, right),
     el("div", { class: "viz" }, radarPanel(r), comparePanel(r)),
+    securityPanel(),
     newsPanel(),
     el("section", { class: "panel" }, el("div", { class: "section-head" }, el("h2", {}, t("breakdown")), el("span", { class: "muted", style: "font-size:.82rem" }, t("breakdownNote", !!customWeights, r.profile.label))), ledger),
     el("div", { class: "two" },
@@ -304,7 +318,7 @@ function render() {
       el("section", { class: "panel" }, el("h2", { style: "margin-bottom:10px" }, t("beforeAct")),
         el("ul", { class: "recs" },
           el("li", {}, el("b", {}, t("notCovered")), el("span", {}, t("notCoveredBody"))),
-          el("li", {}, el("b", {}, t("sources")), el("span", {}, link(meta.cgUrl, "CoinGecko"), meta.ghUrl ? " · " : "", meta.ghUrl ? link(meta.ghUrl, t("ghRepo")) : null, homepage ? " · " : "", homepage ? link(homepage, t("projectSite")) : null, whitepaper ? " · " : "", whitepaper ? link(whitepaper, t("whitepaper")) : null)),
+          el("li", {}, el("b", {}, t("sources")), el("span", {}, link(meta.cgUrl, "CoinGecko"), meta.ghUrl ? " · " : "", meta.ghUrl ? link(meta.ghUrl, t("ghRepo")) : null, meta.llamaUrl ? " · " : "", meta.llamaUrl ? link(meta.llamaUrl, "DefiLlama") : null, meta.sec && meta.sec.target ? " · " : "", meta.sec && meta.sec.target ? link(`https://gopluslabs.io/token-security/${meta.sec.target.chainId}/${meta.sec.target.address}`, "GoPlus") : null, homepage ? " · " : "", homepage ? link(homepage, t("projectSite")) : null, whitepaper ? " · " : "", whitepaper ? link(whitepaper, t("whitepaper")) : null)),
           el("li", {}, el("b", {}, t("loaded")), el("span", {}, meta.loadedAt.toLocaleString(locale()) + (c.updated ? t("cgDataFrom", new Date(c.updated).toLocaleTimeString(locale())) : ""))),
         )),
     ),
@@ -333,6 +347,28 @@ function newsPanel() {
     el("div", { class: "section-head" }, el("h2", {}, t("news")), el("span", { class: "muted", style: "font-size:.82rem" }, note)),
     body,
     items.length ? el("p", { class: "muted", style: "margin:10px 0 0;font-size:.78rem" }, t("newsDisclaimer")) : null);
+}
+
+/* Contract safety: what GoPlus found in the token's smart contract. */
+function securityPanel() {
+  const s = meta.sec || { state: "native" };
+  const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
+  let body;
+  if (s.state === "ok") {
+    const rep = s.report, order = { high: 0, mid: 1, info: 2, ok: 3 };
+    const checks = [...rep.checks].sort((a, b) => order[a.level] - order[b.level]);
+    body = [
+      el("p", { class: "sec-sum", "data-k": rep.highCount ? "high" : rep.midCount ? "mid" : "ok" }, t("sec_summary", rep.highCount, rep.midCount)),
+      el("ul", { class: "flags sec-list" }, ...checks.map((k) => el("li", { class: k.level }, el("span", {}, k.text)))),
+    ];
+  } else {
+    const msg = { native: t("sec_native"), unsupported: t("sec_unsupported", (s.list || []).join(", ")), none: t("sec_noRecord"), error: t("sec_error") }[s.state];
+    body = [el("p", { class: "muted", style: "margin:0" }, msg)];
+  }
+  return el("section", { class: "panel", id: "secPanel" },
+    el("div", { class: "section-head" }, el("h2", {}, t("sec_title")), el("span", { class: "muted", style: "font-size:.82rem" }, t("sec_lede"))),
+    ...body,
+    s.target ? el("p", { class: "muted mono", style: "margin:10px 0 0;font-size:.74rem" }, t("sec_source", s.target.chain, short(s.target.address))) : null);
 }
 
 function radarPanel(r) {
@@ -392,6 +428,8 @@ function renderMethod() {
     el("p", {}, el("b", {}, t("thresholds") + " "), t("thresholdsBody")),
     el("p", {}, el("b", {}, t("profileRules") + " "), t("profileRulesBody")),
     el("p", {}, el("b", {}, t("teamCred") + " "), t("teamCredBody")),
+    el("p", {}, el("b", {}, t("f_usage") + ". "), t("methodUsage")),
+    el("p", {}, el("b", {}, t("sec_title") + ". "), t("methodSecurity")),
   );
 }
 

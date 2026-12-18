@@ -23,9 +23,12 @@ jobs:
       - run: npm test
       - name: Collect site files
         run: |
-          mkdir _site && cp -r index.html crypto.html markets.html portfolio.html invest.html styles.css src fonts _site/
+          mkdir _site && cp -r index.html crypto.html markets.html portfolio.html invest.html styles.css manifest.webmanifest sw.js src fonts icons _site/
           # Cache-bust: stamp the commit into asset URLs so browsers never mix old and new files.
-          sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/*.html _site/src/*.js
+          sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/*.html _site/src/*.js _site/sw.js
+          # Link previews need absolute addresses: https://<owner>.github.io/<repo>
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          sed -i "s|__SITE__|https://${OWNER}.github.io/${GITHUB_REPOSITORY#*/}|g" _site/*.html
       - name: Switch on accounts (Supabase)
         # The URL and the anon/publishable key are public by design (row-level security protects the data),
         # so they live in repository variables, not secrets. Without them the site keeps data in the browser.
@@ -44,6 +47,10 @@ jobs:
         env:
           CRYPTOPANIC_TOKEN: ${{ secrets.CRYPTOPANIC_TOKEN }}
         run: node scripts/fetch-news.mjs _site/news.json
+      - name: Build the DeFi usage snapshot (DefiLlama)
+        # Free, no key. If DefiLlama can't be reached, keep serving the last published snapshot.
+        run: |
+          node scripts/fetch-defi.mjs _site/defi.json || curl -fsS -o _site/defi.json https://angelito10-png.github.io/${GITHUB_REPOSITORY#*/}/defi.json || echo "No DeFi snapshot this run"
       - name: Build the stocks & ETFs snapshot (SEC EDGAR)
         # SEC asks automated clients for a contact; it is kept in a repository secret.
         # If SEC can't be reached, keep serving the last published snapshot instead of failing the deploy.
