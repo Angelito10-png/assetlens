@@ -91,7 +91,7 @@ jobs:
           rm -rf _site && mkdir _site
           sed "s|__SITE__|${SITE_URL}|g" deploy/redirect.html > _site/index.html
           cp _site/index.html _site/404.html
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
