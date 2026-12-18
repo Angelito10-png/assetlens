@@ -14,11 +14,17 @@ const BASE = (process.argv[2] || "https://zygos-app.vercel.app").replace(/\/$/, 
 const OUT = process.argv[3] || "promo-raw";
 const COIN = process.env.PROMO_COIN || "uniswap";
 const STOCK = process.env.PROMO_STOCK || "AAPL";
+const PROFILE_COIN = process.env.PROMO_PROFILE_COIN || "solana"; // a coin whose score moves visibly between profiles
 const PORTFOLIO = "h=e:VOO:10000,e:QQQ:6000,e:BND:4000,c:bitcoin:2000";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log("[promo]", ...a);
 
 async function stockPrice(tk) {
+  try {
+    const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${tk}?range=1d&interval=1d`, { headers: { "user-agent": "Mozilla/5.0" } });
+    const px = (await r.json()).chart.result[0].meta.regularMarketPrice;
+    if (px > 0) return px;
+  } catch { /* try the next source */ }
   try {
     const r = await fetch(`https://stooq.com/q/l/?s=${tk.toLowerCase()}.us&f=sd2t2c&h&e=csv`);
     const close = Number((await r.text()).trim().split("\n")[1].split(",")[4]);
@@ -87,6 +93,14 @@ async function run(browser, lang, device, price) {
     }
     await p.keyboard.press("Escape"); await sleep(500);
   } catch (e) { log("share failed", e.message); }
+
+  // Profiles: the same coin under each profile
+  await p.goto(q(`/crypto.html?coin=${PROFILE_COIN}&profile=aggressive`)); await settle(p, "#result .scorecard"); await sleep(2000);
+  for (const prof of ["aggressive", "defensive", "longterm"]) {
+    await p.click(`label:has(#p-${prof})`); await sleep(1500);
+    await shot(`profile-${prof}-hero`, "#result .hero");
+    await shot(`profile-${prof}-card`, "#result .scorecard");
+  }
 
   // Stocks: score, fair value, live price
   await p.goto(q(`/markets.html?t=${STOCK}&profile=longterm`)); await settle(p, "#result .scorecard");
