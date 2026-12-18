@@ -26,12 +26,12 @@ jobs:
           npx playwright install --with-deps chromium
           sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null || true
       - name: Screenshots of the live site
-        run: node scripts/promo/shoot.mjs https://zygos-app.vercel.app promo-raw
+        run: rm -rf promo-raw && node scripts/promo/shoot.mjs https://zygos-app.vercel.app promo-raw
       - name: Commit the results to this branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add promo-raw
+          git add -A promo-raw
           git diff --cached --quiet && echo "Nothing changed" && exit 0
           git commit -m "Update promo screenshots"
           git push origin HEAD:${GITHUB_REF_NAME}

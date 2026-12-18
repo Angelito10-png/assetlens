@@ -38,6 +38,27 @@ async function settle(page, sel, timeout = 60000) {
   await sleep(1500);
 }
 
+// One answer per CoinGecko URL for the whole run: the four language/device passes show the same live
+// numbers, and the free tier isn't asked four times (it refuses bursts from shared CI addresses).
+const cgCache = new Map();
+async function cacheCoinGecko(ctx) {
+  await ctx.route(/api\.coingecko\.com/, async (route) => {
+    const url = route.request().url();
+    const hit = cgCache.get(url);
+    if (hit) return route.fulfill(hit);
+    for (let i = 0; i < 5; i++) {
+      try {
+        const r = await route.fetch();
+        if (r.status() === 429) { log("429, waiting", url.slice(0, 80)); await sleep(20000); continue; }
+        const res = { status: r.status(), headers: r.headers(), body: await r.body() };
+        if (r.ok()) cgCache.set(url, res);
+        return route.fulfill(res);
+      } catch (e) { log("cg fetch", e.message); await sleep(5000); }
+    }
+    return route.abort();
+  });
+}
+
 async function run(browser, lang, device, price) {
   const dir = join(OUT, `${lang}-${device}`);
   mkdirSync(dir, { recursive: true });
@@ -49,6 +70,7 @@ async function run(browser, lang, device, price) {
   await ctx.addInitScript(() => addEventListener("DOMContentLoaded", () => {
     if (!sessionStorage.getItem("promo-fab")) { const st = document.createElement("style"); st.textContent = ".hb-fab{display:none!important}"; document.head.append(st); }
   }));
+  await cacheCoinGecko(ctx);
   const p = await ctx.newPage();
   await p.goto(BASE + "/index.html");
   await p.evaluate((l) => { localStorage.setItem("cs-theme", "light"); localStorage.setItem("cs-lang", l); }, lang);
@@ -95,7 +117,7 @@ async function run(browser, lang, device, price) {
   await shot("home"); await shot("home-full", null, { fullPage: true });
 
   // Crypto: score, rationale, token safety, DeFi usage
-  await p.goto(q(`/crypto.html?coin=${COIN}&profile=longterm`)); await settle(p, "#result .scorecard");
+  await ready(q(`/crypto.html?coin=${COIN}&profile=longterm`), "#result .scorecard");
   await sleep(4000); // GoPlus answers after the score
   await top(); await shot("crypto-top");
   await shot("crypto-full", null, { fullPage: true });
@@ -148,7 +170,7 @@ async function run(browser, lang, device, price) {
 
   // Help assistant
   await p.evaluate(() => sessionStorage.setItem("promo-fab", "1"));
-  await p.goto(q(`/crypto.html?coin=${COIN}&profile=longterm`)); await settle(p, "#result .scorecard");
+  await ready(q(`/crypto.html?coin=${COIN}&profile=longterm`), "#result .scorecard");
   await p.click(".hb-fab"); await sleep(600);
   await p.fill(".hb-in", lang === "el" ? "Τι είναι το FDV;" : "What does FDV mean?"); await p.press(".hb-in", "Enter"); await sleep(2500);
   await shot("helper"); await shot("helper-panel", ".hb-panel");
@@ -156,7 +178,7 @@ async function run(browser, lang, device, price) {
   // Dark theme
   await p.evaluate(() => sessionStorage.removeItem("promo-fab"));
   await p.evaluate(() => localStorage.setItem("cs-theme", "dark"));
-  await p.goto(q(`/crypto.html?coin=${COIN}&profile=longterm`)); await settle(p, "#result .scorecard"); await sleep(3000);
+  await ready(q(`/crypto.html?coin=${COIN}&profile=longterm`), "#result .scorecard"); await sleep(3000);
   await top(); await shot("dark-crypto-top");
   await shot("dark-crypto-hero", "#result .hero");
   await p.goto(q(`/markets.html?t=${STOCK}&profile=longterm`)); await settle(p, "#result .scorecard"); await sleep(5000);
