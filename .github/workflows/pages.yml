@@ -6,9 +6,13 @@ on:
   schedule:
     - cron: "17 */3 * * *" # refresh the news every 3 hours (the SEC snapshot is rebuilt on each run too)
 permissions:
-  contents: read
+  contents: write # to publish the built site to the "site" branch, which Vercel serves
   pages: write
   id-token: write
+env:
+  # The public address of the app (Vercel serves the "site" branch there). GitHub Pages only redirects to it.
+  SITE_URL: https://zygos-app.vercel.app
+  OLD_SITE_URL: https://angelito10-png.github.io/zygos
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -26,9 +30,8 @@ jobs:
           mkdir _site && cp -r index.html crypto.html markets.html portfolio.html invest.html library.html styles.css manifest.webmanifest sw.js src fonts icons _site/
           # Cache-bust: stamp the commit into asset URLs so browsers never mix old and new files.
           sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/*.html _site/src/*.js _site/sw.js
-          # Link previews need absolute addresses: https://<owner>.github.io/<repo>
-          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
-          sed -i "s|__SITE__|https://${OWNER}.github.io/${GITHUB_REPOSITORY#*/}|g" _site/*.html
+          # Link previews need absolute addresses.
+          sed -i "s|__SITE__|${SITE_URL}|g" _site/*.html
       - name: Switch on accounts (Supabase)
         # The URL and the anon/publishable key are public by design (row-level security protects the data),
         # so they live in repository variables, not secrets. Without them the site keeps data in the browser.
@@ -50,7 +53,7 @@ jobs:
       - name: Build the DeFi usage snapshot (DefiLlama)
         # Free, no key. If DefiLlama can't be reached, keep serving the last published snapshot.
         run: |
-          node scripts/fetch-defi.mjs _site/defi.json || curl -fsS -o _site/defi.json https://angelito10-png.github.io/${GITHUB_REPOSITORY#*/}/defi.json || echo "No DeFi snapshot this run"
+          node scripts/fetch-defi.mjs _site/defi.json || curl -fsS -o _site/defi.json $SITE_URL/defi.json || curl -fsS -o _site/defi.json $OLD_SITE_URL/defi.json || echo "No DeFi snapshot this run"
       - name: Build the stocks & ETFs snapshot (SEC EDGAR)
         # SEC asks automated clients for a contact; it is kept in a repository secret.
         # If SEC can't be reached, keep serving the last published snapshot instead of failing the deploy.
@@ -59,13 +62,35 @@ jobs:
           ALPHAVANTAGE_KEY: ${{ secrets.ALPHAVANTAGE_KEY }}
           ALPHAVANTAGE_PUBLISH: ${{ vars.ALPHAVANTAGE_PUBLISH }}
         run: |
-          node scripts/fetch-markets.mjs _site/markets.json || curl -fsS -o _site/markets.json https://angelito10-png.github.io/${GITHUB_REPOSITORY#*/}/markets.json || echo "No markets snapshot this run"
+          node scripts/fetch-markets.mjs _site/markets.json || curl -fsS -o _site/markets.json $SITE_URL/markets.json || curl -fsS -o _site/markets.json $OLD_SITE_URL/markets.json || echo "No markets snapshot this run"
       - name: Build the crypto score backtest (CoinGecko, weekly)
         # Rebuilt at most once a week (the script keeps the published file while it is under 6 days old).
         # The public CoinGecko API is slow on purpose, so this can take a few minutes; it never fails the deploy.
         run: |
-          curl -fsS -o prev-backtest.json https://angelito10-png.github.io/${GITHUB_REPOSITORY#*/}/backtest.json || rm -f prev-backtest.json
+          curl -fsS -o prev-backtest.json $SITE_URL/backtest.json || curl -fsS -o prev-backtest.json $OLD_SITE_URL/backtest.json || rm -f prev-backtest.json
           timeout 20m node scripts/fetch-backtest.mjs _site/backtest.json prev-backtest.json || cp prev-backtest.json _site/backtest.json || echo "No backtest this run"
+      - name: Publish the built site to the "site" branch (Vercel deploys it)
+        # One fresh commit each time, so the branch never grows. Only the built files go there.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf publish && cp -r _site publish && cp deploy/vercel-site.json publish/vercel.json
+          cd publish
+          git init -q -b site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Site build ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site
+      - name: Turn GitHub Pages into a redirect to the new address
+        # The old address keeps working for links already shared: every page forwards to the same page on SITE_URL.
+        # Only once the new address actually serves Zygos; until then GitHub Pages keeps serving the full site.
+        run: |
+          if ! curl -fsS --max-time 20 "$SITE_URL/manifest.webmanifest" | grep -q '"Zygos"'; then
+            echo "$SITE_URL is not serving Zygos yet: GitHub Pages keeps the full site"; exit 0
+          fi
+          rm -rf _site && mkdir _site
+          sed "s|__SITE__|${SITE_URL}|g" deploy/redirect.html > _site/index.html
+          cp _site/index.html _site/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

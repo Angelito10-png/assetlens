@@ -63,12 +63,12 @@ test("ask function: needs a signed-in user, counts questions, stops at the limit
     if (url.includes("generativelanguage")) { gemini++; assert.equal(init.headers["x-goog-api-key"], "k"); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "Answer" }] } }] })); }
     throw new Error("unexpected " + url);
   };
-  const req = (auth, body = { q: "what is P/E", lang: "en" }) => new Request("https://p.supabase.co/functions/v1/ask", { method: "POST", headers: { origin: "https://angelito10-png.github.io", apikey: "sb_publishable_x", ...(auth ? { authorization: auth } : {}) }, body: JSON.stringify(body) });
+  const req = (auth, body = { q: "what is P/E", lang: "en" }) => new Request("https://p.supabase.co/functions/v1/ask", { method: "POST", headers: { origin: "https://zygos-app.vercel.app", apikey: "sb_publishable_x", ...(auth ? { authorization: auth } : {}) }, body: JSON.stringify(body) });
   assert.equal((await handle(req(null), env, fake)).status, 401);
   assert.equal((await handle(req("Bearer x.y.z"), env, fake)).status, 401);
   const ok = await handle(req("Bearer a.b.c"), env, fake);
   assert.equal(ok.status, 200); assert.deepEqual(await ok.json(), { answer: "Answer", used: 1, limit: 2 });
-  assert.equal(ok.headers.get("access-control-allow-origin"), "https://angelito10-png.github.io");
+  assert.equal(ok.headers.get("access-control-allow-origin"), "https://zygos-app.vercel.app");
   assert.equal((await handle(req("Bearer a.b.c", { q: "  " }), env, fake)).status, 400, "an empty question doesn't count");
   await handle(req("Bearer a.b.c"), env, fake);
   const over = await handle(req("Bearer a.b.c"), env, fake);

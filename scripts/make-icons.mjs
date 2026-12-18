@@ -37,7 +37,7 @@ p.sub { font-size:27px; color:#5d574c; margin-top:20px; max-width:700px; line-he
   <div class="brand">${MARK}Zygos</div>
   <div><h1>Understand an investment before you make it.</h1>
   <p class="sub">A 1&#8211;10 score for crypto, US stocks and ETFs, tuned to your investor profile, with every factor explained.</p></div>
-  <div class="row"><span class="chip">Crypto</span><span class="chip">Stocks &amp; ETFs</span><span class="chip">Portfolio</span><span class="chip">Fair value</span><span class="url">angelito10-png.github.io/zygos</span></div>
+  <div class="row"><span class="chip">Crypto</span><span class="chip">Stocks &amp; ETFs</span><span class="chip">Portfolio</span><span class="chip">Fair value</span><span class="url">zygos-app.vercel.app</span></div>
 </div>
 <div class="dial"><div>7.4<small>/ 10</small></div></div>`;
 
