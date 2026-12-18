@@ -67,6 +67,25 @@ async function run(browser, lang, device, price) {
   };
   const top = async () => { await p.evaluate(() => window.scrollTo(0, 0)); await sleep(400); };
 
+  const PARTS = process.env.PROMO_PARTS || "all";
+  const ready = async (url, sel) => { // CoinGecko's free tier can refuse a burst: wait and reload
+    for (let i = 0; i < 4; i++) {
+      await p.goto(url); await settle(p, sel, 40000);
+      if (await p.$(sel)) return true;
+      log("retrying", url); await sleep(30000);
+    }
+    return false;
+  };
+
+  // Profiles: the same coin under each profile
+  await ready(q(`/crypto.html?coin=${PROFILE_COIN}&profile=aggressive`), "#result .scorecard"); await sleep(2000);
+  for (const prof of ["aggressive", "defensive", "longterm"]) {
+    await p.click(`label:has(#p-${prof})`); await sleep(1500);
+    await shot(`profile-${prof}-hero`, "#result .hero");
+    await shot(`profile-${prof}-card`, "#result .scorecard");
+  }
+  if (PARTS === "profile") { await ctx.close(); return; }
+
   // Home
   await p.goto(q("/index.html")); await settle(p, "#homeCards > *");
   await shot("home"); await shot("home-full", null, { fullPage: true });
@@ -93,14 +112,6 @@ async function run(browser, lang, device, price) {
     }
     await p.keyboard.press("Escape"); await sleep(500);
   } catch (e) { log("share failed", e.message); }
-
-  // Profiles: the same coin under each profile
-  await p.goto(q(`/crypto.html?coin=${PROFILE_COIN}&profile=aggressive`)); await settle(p, "#result .scorecard"); await sleep(2000);
-  for (const prof of ["aggressive", "defensive", "longterm"]) {
-    await p.click(`label:has(#p-${prof})`); await sleep(1500);
-    await shot(`profile-${prof}-hero`, "#result .hero");
-    await shot(`profile-${prof}-card`, "#result .scorecard");
-  }
 
   // Stocks: score, fair value, live price
   await p.goto(q(`/markets.html?t=${STOCK}&profile=longterm`)); await settle(p, "#result .scorecard");
