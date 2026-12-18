@@ -25,6 +25,10 @@ create policy "insert own data" on public.user_data for insert to authenticated 
 create policy "update own data" on public.user_data for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "delete own data" on public.user_data for delete to authenticated using (auth.uid() = user_id);
 
+-- Cap each user's saved settings at 100 KB, so nobody can fill the free database with junk.
+alter table public.user_data drop constraint if exists user_data_size;
+alter table public.user_data add constraint user_data_size check (octet_length(data::text) <= 100000);
+
 -- Make the Data API see the change right away.
 notify pgrst, 'reload schema';
 
@@ -39,11 +43,15 @@ create table if not exists public.ai_usage (
 alter table public.ai_usage enable row level security; -- no policies: only the function below touches it
 
 -- Adds one question for the signed-in user and returns today's total.
+-- There is also a site-wide cap of 300 questions a day, so many throwaway accounts can't use up
+-- the free AI quota: over it, the function returns a huge number and the "ask" function answers "limit".
 create or replace function public.bump_ai_usage() returns int
 language plpgsql security definer set search_path = public as $$
-declare n int;
+declare n int; total int;
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
+  select coalesce(sum(count), 0) into total from public.ai_usage where day = current_date;
+  if total >= 300 then return 2147483647; end if;
   insert into public.ai_usage as u (user_id, day, count) values (auth.uid(), current_date, 1)
   on conflict (user_id, day) do update set count = u.count + 1
   returning u.count into n;

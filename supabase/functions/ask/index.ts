@@ -113,7 +113,7 @@ export async function handle(req, env, fetchImpl = fetch) {
   if (!r.ok) {
     const detail = clip(await r.text(), 300);
     console.error(`ask ${VERSION}: Gemini HTTP`, r.status, model, detail); // shows in Supabase → Edge Functions → ask → Logs
-    return json(502, { error: "model", status: r.status, detail }, cors);
+    return json(502, { error: "model", status: r.status }, cors); // the details stay in the logs, not in the browser
   }
   const out = readAnswer(await r.json());
   if (!out.text) {
