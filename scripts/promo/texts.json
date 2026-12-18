@@ -1,0 +1,90 @@
+{
+ "el": {
+  "tagline": "Βαθμολογεί crypto, μετοχές και ETF από 1 έως 10, για το δικό σου προφίλ επενδυτή.",
+  "intro_kicker": "Εφαρμογή ανάλυσης επενδύσεων",
+  "outro_line": "Δωρεάν · Ελληνικά & Αγγλικά · Όχι επενδυτική συμβουλή",
+  "outro_cta": "Δοκίμασέ το",
+  "scenes": [
+   [
+    "Crypto",
+    "Ένα σκορ 1–10 από ζωντανά δεδομένα, με την εξήγησή του"
+   ],
+   [
+    "Προφίλ επενδυτή",
+    "Επιθετικό, αμυντικό ή μακροπρόθεσμο: το ίδιο νόμισμα κρίνεται αλλιώς"
+   ],
+   [
+    "Αιτιολόγηση",
+    "Κάθε παράγοντας δείχνει τους αριθμούς πίσω από το σκορ"
+   ],
+   [
+    "Ασφάλεια token",
+    "Αυτόματος έλεγχος του smart contract για παγίδες και κινδύνους"
+   ],
+   [
+    "Μετοχές & ETF",
+    "Δίκαιη αξία από τα στοιχεία της SEC, δίπλα στη ζωντανή τιμή"
+   ],
+   [
+    "Χαρτοφυλάκιο",
+    "Ένας αναλυτής εξηγεί τι δουλεύει και τι να διορθώσεις"
+   ],
+   [
+    "Πώς να επενδύσεις",
+    "Υπολογιστής μηνιαίας επένδυσης (DCA) με πραγματικό ιστορικό"
+   ],
+   [
+    "Βιβλιοθήκη & βοηθός",
+    "96 όροι εξηγημένοι απλά, και ένας βοηθός για κάθε απορία"
+   ],
+   [
+    "Για όλους",
+    "Ελληνικά και Αγγλικά, φωτεινό και σκοτεινό, σε υπολογιστή και κινητό"
+   ]
+  ]
+ },
+ "en": {
+  "tagline": "Scores crypto, stocks and ETFs from 1 to 10, for your own investor profile.",
+  "intro_kicker": "Investment analysis app",
+  "outro_line": "Free · Greek & English · Not financial advice",
+  "outro_cta": "Try it",
+  "scenes": [
+   [
+    "Crypto",
+    "A 1–10 score from live data, with the reasons behind it"
+   ],
+   [
+    "Investor profile",
+    "Aggressive, defensive or long-term: the same coin is judged differently"
+   ],
+   [
+    "Rationale",
+    "Every factor shows the numbers behind the score"
+   ],
+   [
+    "Token safety",
+    "Automatic check of the smart contract for traps and risks"
+   ],
+   [
+    "Stocks & ETFs",
+    "Fair value from SEC filings, next to the live price"
+   ],
+   [
+    "Portfolio",
+    "An analyst explains what works and what to fix"
+   ],
+   [
+    "How to invest",
+    "Monthly investing (DCA) calculator, tested on real history"
+   ],
+   [
+    "Library & helper",
+    "96 terms in plain words, and a helper for any question"
+   ],
+   [
+    "For everyone",
+    "Greek and English, light and dark, on desktop and phone"
+   ]
+  ]
+ }
+}
