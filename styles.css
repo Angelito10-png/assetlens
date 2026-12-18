@@ -626,3 +626,6 @@ a.card:hover { background: var(--surface); border-color: var(--line); }
 .k-answer, .quiz-result { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); }
 .foot { border-top: 1px solid var(--line); padding-top: 14px; }
 .seg span { padding-inline: 4px; overflow-wrap: anywhere; hyphens: auto; }
+.livequote { padding: 16px; display: grid; gap: 8px; }
+.livequote .tradingview-widget-container { min-height: 260px; }
+.livequote .tradingview-widget-copyright { font-size: .75rem; color: var(--muted, inherit); }
