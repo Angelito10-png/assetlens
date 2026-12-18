@@ -1,13 +1,15 @@
-# AssetLens
+# Zygos
 
-**Understand an investment before you make it.** AssetLens scores cryptocurrencies, US stocks, ETFs and commodity funds from 1 to 10 for *your* investor profile (aggressive, defensive or long-term), and explains every point of the score. It also checks a whole portfolio with a rule-based analyst, tests whether its own scores worked in the past, and teaches investing strategies with a calculator and a backtest.
+*Zygos (ζυγός) is Greek for a balance scale: the app weighs what an investment offers against the risks it carries, for the kind of investor you are.*
+
+**Understand an investment before you make it.** Zygos scores cryptocurrencies, US stocks, ETFs and commodity funds from 1 to 10 for *your* investor profile (aggressive, defensive or long-term), and explains every point of the score. It also checks a whole portfolio with a rule-based analyst, tests whether its own scores worked in the past, and teaches investing strategies with a calculator and a backtest.
 
 **[Live demo](https://angelito10-png.github.io/assetlens/)** · **[75-second video](docs/media/demo.mp4)** · English and Greek · light and dark · desktop and phone
 
 [![Tests](https://github.com/Angelito10-png/assetlens/actions/workflows/ci.yml/badge.svg)](https://github.com/Angelito10-png/assetlens/actions/workflows/ci.yml)
 [![Deploy](https://github.com/Angelito10-png/assetlens/actions/workflows/pages.yml/badge.svg)](https://github.com/Angelito10-png/assetlens/actions/workflows/pages.yml)
 
-![AssetLens in use: scoring a coin, switching profiles, the factor breakdown and the score backtest](docs/media/demo.gif)
+![Zygos in use: scoring a coin, switching profiles, the factor breakdown and the score backtest](docs/media/demo.gif)
 
 > A portfolio project and an educational analysis aid, not financial advice. Scores describe how well an asset fits a profile today; they do not predict prices.
 
@@ -21,7 +23,7 @@
 | ![Portfolio history against the S&P 500](docs/media/portfolio-history.png) **How the mix did** against the S&P 500 | ![Monthly investing calculator](docs/media/invest.png) **How to invest**: calculator and backtest |
 | ![Help assistant](docs/media/help-assistant.png) **Help assistant**: the app's own help, plus AI answers when signed in | ![Greek, dark theme](docs/media/dark-greek.png) **Greek and dark mode** |
 
-<p align="center"><img src="docs/media/phone.png" width="300" alt="AssetLens on a phone"></p>
+<p align="center"><img src="docs/media/phone.png" width="300" alt="Zygos on a phone"></p>
 
 Screenshots, the video and the GIF are made by a GitHub Actions workflow (`.github/workflows/media.yml`) that opens the site in a real browser with live data, so they can be refreshed in one click. A narrated version can be recorded with [docs/demo-script.md](docs/demo-script.md) (shot list, timings, narration in English and Greek).
 
@@ -280,7 +282,7 @@ Log in and sign up use [Supabase](https://supabase.com) (free tier): email and p
 A "?" button on every page opens a small chat for questions about the app and its terms ("what is FDV?", "why is this score 5.2?", "is it better to invest all at once?").
 
 - **Always works:** the app carries its own help text (`src/help-kb.js`, about 30 checked explanations in English and Greek). Without AI, the best matches are shown as the answer, with related questions to tap.
-- **With AI (signed-in users):** the question goes to a Supabase Edge Function (`supabase/functions/ask/index.ts`) together with what is on screen and the matching help entries, so answers are about AssetLens and the numbers the user is looking at. The function checks the user's session, counts questions in the database (15 a day each by default) and calls Google Gemini (free tier, Flash-Lite). The AI key is a function secret and never reaches the browser.
+- **With AI (signed-in users):** the question goes to a Supabase Edge Function (`supabase/functions/ask/index.ts`) together with what is on screen and the matching help entries, so answers are about Zygos and the numbers the user is looking at. The function checks the user's session, counts questions in the database (15 a day each by default) and calls Google Gemini (free tier, Flash-Lite). The AI key is a function secret and never reaches the browser.
 - **Guard rails:** the model is told to answer briefly in the user's language, to stay on the app and investing terms, and never to tell anyone to buy, sell or hold. Answers are rendered as text (bold, lists) without HTML.
 
 ### Switching the AI on
@@ -307,7 +309,7 @@ src/account.js, src/config.js   accounts: Supabase sign-in, sync of saved data, 
 src/i18n-site.js    English and Greek text for the home page, guide, accounts and help assistant
 src/helpbot.js, src/help-kb.js   help assistant: chat window, the app's help text and its search
 supabase/functions/ask/index.ts   Edge Function behind the AI answers (Gemini, per-user daily limit)
-fonts/              self-hosted variable fonts (Inter, Space Grotesk, JetBrains Mono; SIL Open Font License)
+fonts/              self-hosted variable fonts (Literata, Commissioner, JetBrains Mono, all with Greek; SIL Open Font License)
 styles.css          design tokens (light and dark themes) and layout
 src/engine.js       crypto scoring engine: pure functions, no DOM or network
 src/markets-engine.js  stock and ETF factors, profiles and caps

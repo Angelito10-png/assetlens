@@ -11,7 +11,7 @@ const en = {
   ac_login: "Log in", ac_signup: "Sign up", ac_account: "Account", ac_logout: "Log out",
   ac_email: "Email", ac_password: "Password", ac_password2: "New password",
   ac_pwHint: "At least 8 characters.",
-  ac_titleIn: "Log in to AssetLens", ac_titleUp: "Create your account",
+  ac_titleIn: "Log in to Zygos", ac_titleUp: "Create your account",
   ac_why: "With an account, your portfolio, watchlists, investor profile, plan and settings are saved and follow you to any device.",
   ac_haveNo: "No account yet?", ac_haveYes: "Already have an account?",
   ac_forgot: "Forgot your password?", ac_sendReset: "Send reset link", ac_back: "Back to log in",
@@ -31,10 +31,10 @@ const en = {
   ac_close: "Close",
 
   // ---- home ----
-  h_title: "AssetLens · Understand an investment before you make it",
+  h_title: "Zygos · Understand an investment before you make it",
   h_eyebrow: "Investment research, made simple",
   h_h1: "Understand an investment before you make it",
-  h_lede: "AssetLens scores cryptocurrencies, US stocks, ETFs and commodities from 1 to 10 for the kind of investor you are, and shows you exactly why. Then it checks your whole portfolio and helps you plan how to invest.",
+  h_lede: "Zygos scores cryptocurrencies, US stocks, ETFs and commodities from 1 to 10 for the kind of investor you are, and shows you exactly why. Then it checks your whole portfolio and helps you plan how to invest.",
   h_ctaStart: "Score an asset", h_ctaPlan: "Plan monthly investing",
   h_secTitle: "What you can do",
   h_c_crypto: "Crypto", h_c_cryptoTxt: "Any coin from CoinGecko, scored on market size, tokenomics, development activity, momentum and track record.",
@@ -54,10 +54,10 @@ const en = {
   h_trust3: "Missing data is said out loud", h_trust3Txt: "When a source has no number, the factor is skipped and the page shows how complete the score is.",
   h_acctTitle: "Save your work", h_acctTxt: "Create a free account to keep your portfolio, watchlists and plans on any device. Without one, everything stays in this browser.",
   h_acctBtn: "Create an account",
-  h_foot: "AssetLens is a portfolio project and an analysis aid, not financial advice. Scores describe how well an asset fits a profile today; they do not predict prices.",
+  h_foot: "Zygos is a portfolio project and an analysis aid, not financial advice. Scores describe how well an asset fits a profile today; they do not predict prices.",
 
   // ---- investing guide ----
-  g_title: "AssetLens · How to invest",
+  g_title: "Zygos · How to invest",
   g_eyebrow: "Investing strategies, in plain words",
   g_h1: "How to invest",
   g_lede: "There is more than one way to put money to work. Here are the common ones, what they're good for, and a calculator to see how a monthly plan could grow.",
@@ -128,7 +128,7 @@ const en = {
   b_loading: "Loading prices…",
 
   // ---- help assistant ----
-  hb_open: "Ask for help", hb_title: "AssetLens help", hb_close: "Close help",
+  hb_open: "Ask for help", hb_title: "Zygos help", hb_close: "Close help",
   hb_hello: "Hi! Ask me anything about the app or a term you don't understand, like P/E, FDV, DCA or why a score came out the way it did.",
   hb_ph: "Type your question…", hb_send: "Send", hb_try: "Try:",
   hb_thinking: "Thinking…", hb_fromHelp: "From the app's help:", hb_more: "Related:",
@@ -149,7 +149,7 @@ const el = {
   ac_login: "Σύνδεση", ac_signup: "Εγγραφή", ac_account: "Λογαριασμός", ac_logout: "Αποσύνδεση",
   ac_email: "Email", ac_password: "Κωδικός", ac_password2: "Νέος κωδικός",
   ac_pwHint: "Τουλάχιστον 8 χαρακτήρες.",
-  ac_titleIn: "Σύνδεση στο AssetLens", ac_titleUp: "Δημιούργησε λογαριασμό",
+  ac_titleIn: "Σύνδεση στο Zygos", ac_titleUp: "Δημιούργησε λογαριασμό",
   ac_why: "Με λογαριασμό, το χαρτοφυλάκιο, οι λίστες παρακολούθησης, το προφίλ επενδυτή, το πλάνο και οι ρυθμίσεις σου αποθηκεύονται και σε ακολουθούν σε κάθε συσκευή.",
   ac_haveNo: "Δεν έχεις λογαριασμό;", ac_haveYes: "Έχεις ήδη λογαριασμό;",
   ac_forgot: "Ξέχασες τον κωδικό;", ac_sendReset: "Στείλε σύνδεσμο επαναφοράς", ac_back: "Πίσω στη σύνδεση",
@@ -168,10 +168,10 @@ const el = {
   ac_err_confirm: "Επιβεβαίωσε πρώτα το email σου από τον σύνδεσμο που σου στείλαμε.", ac_err_other: (m) => `Κάτι πήγε στραβά: ${m}`,
   ac_close: "Κλείσιμο",
 
-  h_title: "AssetLens · Κατάλαβε μια επένδυση πριν την κάνεις",
+  h_title: "Zygos · Κατάλαβε μια επένδυση πριν την κάνεις",
   h_eyebrow: "Επενδυτική έρευνα, απλά",
   h_h1: "Κατάλαβε μια επένδυση πριν την κάνεις",
-  h_lede: "Το AssetLens βαθμολογεί κρυπτονομίσματα, αμερικανικές μετοχές, ETF και εμπορεύματα από το 1 ως το 10 για τον τύπο επενδυτή που είσαι, και σου δείχνει ακριβώς γιατί. Μετά ελέγχει όλο το χαρτοφυλάκιό σου και σε βοηθά να σχεδιάσεις πώς θα επενδύεις.",
+  h_lede: "Το Zygos βαθμολογεί κρυπτονομίσματα, αμερικανικές μετοχές, ETF και εμπορεύματα από το 1 ως το 10 για τον τύπο επενδυτή που είσαι, και σου δείχνει ακριβώς γιατί. Μετά ελέγχει όλο το χαρτοφυλάκιό σου και σε βοηθά να σχεδιάσεις πώς θα επενδύεις.",
   h_ctaStart: "Βαθμολόγησε μια επένδυση", h_ctaPlan: "Σχέδιο μηνιαίας επένδυσης",
   h_secTitle: "Τι μπορείς να κάνεις",
   h_c_crypto: "Crypto", h_c_cryptoTxt: "Οποιοδήποτε νόμισμα του CoinGecko, με βαθμό για μέγεθος αγοράς, tokenomics, δραστηριότητα ανάπτυξης, momentum και ιστορικό.",
@@ -191,9 +191,9 @@ const el = {
   h_trust3: "Ό,τι λείπει το λέμε", h_trust3Txt: "Όταν μια πηγή δεν έχει νούμερο, ο παράγοντας παραλείπεται και η σελίδα δείχνει πόσο πλήρης είναι ο βαθμός.",
   h_acctTitle: "Κράτα τη δουλειά σου", h_acctTxt: "Φτιάξε δωρεάν λογαριασμό για να έχεις χαρτοφυλάκιο, λίστες και πλάνα σε κάθε συσκευή. Χωρίς λογαριασμό, όλα μένουν σε αυτόν τον browser.",
   h_acctBtn: "Δημιουργία λογαριασμού",
-  h_foot: "Το AssetLens είναι portfolio project και εργαλείο ανάλυσης, όχι επενδυτική συμβουλή. Οι βαθμοί περιγράφουν πόσο ταιριάζει μια επένδυση σε ένα προφίλ σήμερα· δεν προβλέπουν τιμές.",
+  h_foot: "Το Zygos είναι portfolio project και εργαλείο ανάλυσης, όχι επενδυτική συμβουλή. Οι βαθμοί περιγράφουν πόσο ταιριάζει μια επένδυση σε ένα προφίλ σήμερα· δεν προβλέπουν τιμές.",
 
-  g_title: "AssetLens · Πώς να επενδύσεις",
+  g_title: "Zygos · Πώς να επενδύσεις",
   g_eyebrow: "Επενδυτικές στρατηγικές, με απλά λόγια",
   g_h1: "Πώς να επενδύσεις",
   g_lede: "Υπάρχουν πολλοί τρόποι να βάλεις τα χρήματά σου να δουλέψουν. Εδώ είναι οι πιο συνηθισμένοι, σε τι κάνει ο καθένας, και ένας υπολογιστής για να δεις πώς μπορεί να μεγαλώσει ένα μηνιαίο πλάνο.",
@@ -261,7 +261,7 @@ const el = {
   b_short: (y) => `Υπάρχουν τιμές μόνο για ${y} χρόνια, οπότε η δοκιμή τα χρησιμοποιεί όλα.`,
   b_loading: "Φόρτωση τιμών…",
 
-  hb_open: "Βοήθεια", hb_title: "Βοηθός AssetLens", hb_close: "Κλείσιμο βοηθού",
+  hb_open: "Βοήθεια", hb_title: "Βοηθός Zygos", hb_close: "Κλείσιμο βοηθού",
   hb_hello: "Γεια! Ρώτα με ό,τι θες για την εφαρμογή ή για έναν όρο που δεν καταλαβαίνεις, όπως P/E, FDV, DCA ή γιατί βγήκε έτσι ένας βαθμός.",
   hb_ph: "Γράψε την ερώτησή σου…", hb_send: "Αποστολή", hb_try: "Δοκίμασε:",
   hb_thinking: "Σκέφτομαι…", hb_fromHelp: "Από τη βοήθεια της εφαρμογής:", hb_more: "Σχετικά:",

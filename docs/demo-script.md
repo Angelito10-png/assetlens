@@ -1,4 +1,4 @@
-# AssetLens: demo video script (about 80 seconds)
+# Zygos: demo video script (about 80 seconds)
 
 A narrated version of the automatic `docs/media/demo.mp4`, for a CV or LinkedIn. Record the screen at 1280×720 or 1920×1080 with OBS, or with the Xbox Game Bar (Win+Alt+R). Then record the voice over it, or narrate live. Use the live site and the light theme until shot 8.
 
@@ -10,7 +10,7 @@ A narrated version of the automatic `docs/media/demo.mp4`, for a CV or LinkedIn.
 
 | # | Time | On screen | What to do | Narration (EN) | Αφήγηση (EL) |
 |---|---|---|---|---|---|
-| 1 | 0–7 s | Home page | Hold, then scroll slowly to "What you can do" | "This is AssetLens, a web app I built that scores crypto, stocks, ETFs and commodities from 1 to 10 for your investor profile." | «Αυτό είναι το AssetLens, μια εφαρμογή που έφτιαξα και βαθμολογεί κρυπτονομίσματα, μετοχές, ETF και εμπορεύματα από το 1 έως το 10, ανάλογα με το προφίλ του επενδυτή.» |
+| 1 | 0–7 s | Home page | Hold, then scroll slowly to "What you can do" | "This is Zygos, a web app I built that scores crypto, stocks, ETFs and commodities from 1 to 10 for your investor profile." | «Αυτό είναι το Zygos, μια εφαρμογή που έφτιαξα και βαθμολογεί κρυπτονομίσματα, μετοχές, ETF και εμπορεύματα από το 1 έως το 10, ανάλογα με το προφίλ του επενδυτή.» |
 | 2 | 7–17 s | Crypto, Bitcoin | Open `crypto.html?coin=bitcoin`, point at the dial and the verdict | "Pick a coin, and live market and GitHub data become a score, with the reasons in plain words." | «Διαλέγεις ένα νόμισμα και τα ζωντανά δεδομένα αγοράς και GitHub γίνονται σκορ, με την αιτιολόγηση σε απλά λόγια.» |
 | 3 | 17–25 s | Profile switch | Click Aggressive, then Defensive | "The same coin scores differently for an aggressive, a defensive or a long-term investor." | «Το ίδιο νόμισμα παίρνει διαφορετικό σκορ για επιθετικό, αμυντικό ή μακροπρόθεσμο επενδυτή.» |
 | 4 | 25–33 s | Factor breakdown | Scroll to the factors and hover one row | "Nothing is a black box: every factor shows its weight and the raw numbers behind it." | «Τίποτα δεν είναι μαύρο κουτί: κάθε παράγοντας δείχνει το βάρος του και τα νούμερα από πίσω.» |
