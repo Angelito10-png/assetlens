@@ -21,7 +21,7 @@ export function takeaway(s, label, horizon) {
   const m = s.cohorts, k = s.topBeatBottom, gap = (s.top ?? 0) - (s.bottom ?? 0);
   const g = num(Math.abs(gap), 1);
   const main = k >= Math.ceil(m * 0.6) && gap > 0 ? t("sb_win", label, k, m, g, horizon) : k <= Math.floor(m * 0.4) && gap < 0 ? t("sb_lose", label, k, m, g) : t("sb_mixed", label, k, m);
-  return [main, t("sb_btc", s.topBeatBtc, m)];
+  return [main, t("sb_vsBtc", s.topBeatBtc, m)];
 }
 
 function render() {
