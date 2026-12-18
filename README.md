@@ -4,7 +4,7 @@
 
 **Understand an investment before you make it.** Zygos scores cryptocurrencies, US stocks, ETFs and commodity funds from 1 to 10 for *your* investor profile (aggressive, defensive or long-term), and explains every point of the score. It also checks a whole portfolio with a rule-based analyst, tests whether its own scores worked in the past, and teaches investing strategies with a calculator and a backtest.
 
-**[Live demo](https://angelito10-png.github.io/zygos/)** · **[75-second video](docs/media/demo.mp4)** · English and Greek · light and dark · desktop and phone
+**[Live demo](https://zygos-app.vercel.app/)** · **[75-second video](docs/media/demo.mp4)** · English and Greek · light and dark · desktop and phone
 
 [![Tests](https://github.com/Angelito10-png/zygos/actions/workflows/ci.yml/badge.svg)](https://github.com/Angelito10-png/zygos/actions/workflows/ci.yml)
 [![Deploy](https://github.com/Angelito10-png/zygos/actions/workflows/pages.yml/badge.svg)](https://github.com/Angelito10-png/zygos/actions/workflows/pages.yml)
@@ -56,7 +56,7 @@ flowchart LR
     BT["fetch-backtest.mjs<br/>weekly, CoinGecko"] --> BJ[(backtest.json)]
     DF["fetch-defi.mjs<br/>DefiLlama"] --> DJ[(defi.json)]
   end
-  MJ & NJ & BJ & DJ --> PAGES["GitHub Pages"] --> UI
+  MJ & NJ & BJ & DJ --> PAGES["Vercel"] --> UI
   UI -- "live, keyless" --> CG["CoinGecko · GitHub · alternative.me · GoPlus"]
   UI -- "visitor's own key" --> AV["Alpha Vantage prices"]
   UI -- "sign-in, sync" --> SB["Supabase<br/>Auth + Postgres (RLS)"]
@@ -83,7 +83,7 @@ The scoring engines are pure functions with no DOM or network access, so every r
 ## Tech stack
 
 - **Front end:** HTML, CSS and plain JavaScript ES modules. No framework, no bundler, no chart library: the radar chart, line charts and score dial are hand-built SVG.
-- **Build and hosting:** GitHub Actions and GitHub Pages; Node scripts for the data snapshots.
+- **Build and hosting:** GitHub Actions builds the site and the data snapshots; Vercel serves it.
 - **Back end:** Supabase (Auth, Postgres with row-level security, an Edge Function in TypeScript).
 - **Quality:** 81 unit tests with Node's built-in test runner. Browser checks with Playwright, and Lighthouse reports from the media workflow ([latest results](docs/media/lighthouse.md)).
 - **Accessibility:** Lighthouse accessibility 100 on every page:
@@ -291,7 +291,7 @@ Log in and sign up use [Supabase](https://supabase.com) (free tier): email and p
 
 1. Create a free project at supabase.com.
 2. In **SQL Editor**, run [`docs/supabase.sql`](docs/supabase.sql). It creates the table, grants signed-in users access to it (newer projects no longer do this automatically) and adds the row-level security policies. It is safe to run again.
-3. In **Authentication → URL Configuration**, set the Site URL to the address of the site (for the demo, `https://angelito10-png.github.io/zygos/`) and add the same address to the redirect URLs.
+3. In **Authentication → URL Configuration**, set the Site URL to the address of the site (for the demo, `https://zygos-app.vercel.app/`) and add the same address to the redirect URLs.
 4. Optionally, in **Authentication → Sign In / Providers → Email**, turn off "Confirm email" so new accounts can log in at once (the free plan sends only a few emails an hour).
 5. In **Project Settings → API**, copy the project URL and the anon (or publishable) key, and add them to the GitHub repository as **variables** (Settings → Secrets and variables → Actions → Variables) named `SUPABASE_URL` and `SUPABASE_ANON_KEY`. The deploy job writes them into `src/config.js`.
 
@@ -308,7 +308,7 @@ A "?" button on every page opens a small chat for questions about the app and it
 1. Get a free API key at [Google AI Studio](https://aistudio.google.com/apikey) (no card needed).
 2. Run [`docs/supabase.sql`](docs/supabase.sql) again in the SQL Editor. It adds the `ai_usage` table and the `bump_ai_usage()` function that counts questions.
 3. In Supabase, **Edge Functions → Deploy a new function → Via Editor**, name it `ask`, replace the template with [`supabase/functions/ask/index.ts`](supabase/functions/ask/index.ts) and click **Deploy function**.
-4. **Edge Functions → Secrets:** add `GEMINI_API_KEY` with the key. Optional: `ASK_DAILY_LIMIT` (default 15), `GEMINI_MODEL` (default `gemini-flash-lite-latest`), `ALLOWED_ORIGINS` (default the GitHub Pages site and localhost).
+4. **Edge Functions → Secrets:** add `GEMINI_API_KEY` with the key. Optional: `ASK_DAILY_LIMIT` (default 15), `GEMINI_MODEL` (default `gemini-flash-lite-latest`), `ALLOWED_ORIGINS` (default the Vercel site, the old GitHub Pages address and localhost).
 
 Note: on Google's free tier, prompts may be used to improve Google's products, so the chat tells users not to type personal data.
 
@@ -357,7 +357,10 @@ tests/              unit tests for the engine, a regression test on real capture
 
 ## Deployment
 
-Every push to `main`, and a schedule every 3 hours, runs the tests and deploys to GitHub Pages (`.github/workflows/pages.yml`).
+Every push to `main`, and a schedule every 3 hours, runs the tests, builds the site with fresh data snapshots and publishes it (`.github/workflows/pages.yml`):
+
+- The built files are pushed as a single commit to the `site` branch. A Vercel project whose production branch is `site` serves them at https://zygos-app.vercel.app. Vercel does no building of its own (`vercel.json` on `main` switches its deployments off for every other branch).
+- GitHub Pages only redirects (from the first run after the new address answers): every page of the old address `https://angelito10-png.github.io/zygos/` forwards to the same page on the new one, so links already shared keep working.
 
 ### News without exposing an API key
 

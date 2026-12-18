@@ -29,7 +29,7 @@ const json = (status, body, cors) => new Response(JSON.stringify(body), { status
 const clip = (s, n) => String(s ?? "").slice(0, n);
 
 function corsFor(req, env) {
-  const allowed = (env.ALLOWED_ORIGINS || "https://angelito10-png.github.io,http://localhost:3000,http://localhost:8765").split(",").map((s) => s.trim());
+  const allowed = (env.ALLOWED_ORIGINS || "https://zygos-app.vercel.app,https://angelito10-png.github.io,http://localhost:3000,http://localhost:8765").split(",").map((s) => s.trim());
   const origin = req.headers.get("origin") || "";
   return {
     "access-control-allow-origin": allowed.includes(origin) ? origin : allowed[0],

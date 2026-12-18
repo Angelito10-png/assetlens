@@ -83,7 +83,7 @@ export async function drawCard(d) {
 
   // footer
   ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(72, 540); ctx.lineTo(W - 72, 540); ctx.stroke();
-  ctx.fillStyle = C.accent; ctx.font = `600 22px ${MONO}`; ctx.fillText("angelito10-png.github.io/zygos", 72, 576);
+  ctx.fillStyle = C.accent; ctx.font = `600 22px ${MONO}`; ctx.fillText("zygos-app.vercel.app", 72, 576);
   ctx.fillStyle = C.muted; fitFont(ctx, t("share_foot"), 400, 18, SANS, 600, 12); ctx.textAlign = "right"; ctx.fillText(t("share_foot"), W - 72, 576); ctx.textAlign = "left";
   return cv;
 }
