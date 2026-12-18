@@ -28,14 +28,36 @@ const cache = {
   },
 };
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 async function getJson(url, { maxAgeMs = 60_000, allow202 = false } = {}) {
   const cached = cache.get(url, maxAgeMs);
   if (cached !== undefined) return cached;
-  let res;
   try {
-    res = await fetch(url, { headers: { Accept: "application/json" } });
+    return await fetchJson(url, allow202);
   } catch (e) {
-    throw new ApiError("network", "Network error. Check your connection and try again.");
+    // If the live call fails, an older copy from this visit is better than an error.
+    const stale = cache.get(url, 24 * 3600_000);
+    if (stale !== undefined && e instanceof ApiError && (e.kind === "rate_limit" || e.kind === "network")) return stale;
+    throw e;
+  }
+}
+
+async function fetchJson(url, allow202) {
+  let res;
+  // The free CoinGecko API answers "too many requests" without the header browsers need to read it,
+  // so a rate limit shows up as a failed request. While the browser is online, wait and try again
+  // (2 s, then 6 s) before giving up, and then call it what it most likely is: a busy free API.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      res = await fetch(url, { headers: { Accept: "application/json" } });
+      break;
+    } catch {
+      const online = typeof navigator === "undefined" || navigator.onLine !== false;
+      if (!online) throw new ApiError("network", "Network error. Check your connection and try again.");
+      if (attempt >= 2) throw new ApiError("rate_limit", "Rate limit reached.", 60);
+      await sleep(attempt === 0 ? 2000 : 6000);
+    }
   }
   if (res.status === 202 && allow202) return null; // GitHub is still computing stats
   if (res.status === 429 || (res.status === 403 && res.headers.get("x-ratelimit-remaining") === "0")) {
