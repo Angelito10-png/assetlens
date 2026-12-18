@@ -265,6 +265,10 @@ Other rules: a 3 to 15% gold position counts as a strength for defensive and lon
 
 Holdings stay in the browser (and in your account when you log in) and in the URL (`?h=s:AAPL:5000,e:VOO:10000,c:bitcoin:2000`), so a portfolio can be shared as a link.
 
+## Library
+
+A glossary of about 95 investing terms for stocks, funds and bonds, crypto, risk and trading, each in English and Greek with a plain definition, often an example, related terms and the page of Zygos where the term shows up. Search works in either language and ignores Greek accents; every term has its own link, such as `library.html#fdv`.
+
 ## How to invest
 
 A plain-language guide to seven ways of investing (monthly investing / dollar-cost averaging, lump sum, value averaging, buy and hold with index funds, core and satellite, rebalancing, reinvesting income), each with what it is good for and what to watch out for, and a short "which one fits you".
@@ -314,8 +318,9 @@ No framework, no chart library, no build step, and no server of its own (account
 
 ```
 index.html          home page
-crypto.html, markets.html, portfolio.html, invest.html   the four sections (old ?coin= links on / are forwarded to crypto.html)
+crypto.html, markets.html, portfolio.html, invest.html, library.html   the five sections (old ?coin= links on / are forwarded to crypto.html)
 src/home.js, src/invest-app.js   the home page and the investing guide, calculator and backtest
+src/glossary.js, src/library-app.js   the Library: about 95 investing terms in English and Greek, with search, categories and A–Z
 src/backtest.js     score backtest (point-in-time crypto scores, thirds, rank correlation) and portfolio history: pure functions
 src/score-backtest-app.js, src/linechart.js, src/i18n-backtest.js   the backtest section, the shared line chart, their English and Greek text
 src/dca.js          monthly plan, goal, required return and backtest maths: pure functions

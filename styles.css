@@ -664,3 +664,38 @@ a.card:hover { background: var(--surface); border-color: var(--line); }
 .fv-panel details p { margin: 6px 0 0; color: var(--muted); }
 .install-btn[hidden] { display: none; }
 @media (max-width: 560px) { .fv-scen b { font-size: 1.15rem; } .fv-scen div { padding: 8px; } }
+
+/* ---- library (glossary) ---- */
+.lib-tools { display: grid; gap: 10px; position: sticky; top: 0; z-index: 5; }
+.lib-tools input[type="text"] { font-size: 1rem; }
+.lib-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.lib-cats .chip { display: inline-flex; align-items: baseline; gap: 6px; }
+.lib-n { font-family: var(--f-mono); font-size: .72rem; opacity: .7; }
+.lib-az { display: flex; flex-wrap: wrap; gap: 2px; border-top: 1px solid var(--line); padding-top: 8px; }
+.lib-az:empty { display: none; }
+.lib-az a { font-family: var(--f-display); font-weight: 600; font-size: .92rem; min-width: 28px; padding: 3px 4px; text-align: center; text-decoration: none; color: var(--ink); border-radius: var(--r-s); }
+.lib-az a:hover { background: var(--sunk); color: var(--accent); }
+.lib-count { margin: 0; font-family: var(--f-mono); font-size: .78rem; }
+.lib-list { display: grid; gap: 22px; }
+.lib-group { display: grid; gap: 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); border-top: 2px solid var(--ink); border-left: 1px solid var(--line); scroll-margin-top: 220px; }
+.lib-letter { grid-column: 1 / -1; margin: 0; padding: 8px 14px; font-family: var(--f-display); font-size: 1.6rem; font-weight: 500; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--sunk); }
+.lib-term { display: grid; gap: 8px; align-content: start; padding: 16px 18px 18px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: transparent; scroll-margin-top: 220px; transition: background .3s ease; }
+.lib-term.on { background: var(--accent-soft); }
+.lib-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.lib-head h3 { margin: 0; font-family: var(--f-display); font-size: 1.12rem; line-height: 1.25; }
+.lib-head h3:focus { outline: none; }
+.lib-self { margin-left: 6px; font-family: var(--f-mono); font-weight: 400; font-size: .85rem; color: var(--muted); text-decoration: none; opacity: 0; }
+.lib-term:hover .lib-self, .lib-self:focus-visible, .lib-term.on .lib-self { opacity: 1; }
+.lib-self[data-done]::after { content: " ✓"; color: var(--good); }
+.lib-tag { flex: none; font-family: var(--f-mono); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lib-other { margin: -4px 0 0; font-size: .8rem; }
+.lib-def { margin: 0; }
+.lib-ex { margin: 0; padding: 8px 12px; font-size: .9rem; background: var(--surface); border-left: 3px solid var(--accent); }
+.lib-meta { display: grid; gap: 4px; font-size: .85rem; border-top: 1px dashed var(--line); padding-top: 8px; }
+.lib-meta p { margin: 0; }
+.lib-empty { display: grid; gap: 6px; justify-items: start; }
+.lib-empty p { margin: 0; }
+#libList:empty { min-height: 100vh; }
+@media (hover: none) { .lib-self { opacity: 1; } }
+@media (max-width: 760px) { .lib-tools { position: static; } .lib-group, .lib-term { scroll-margin-top: 12px; } }
+#homeCards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }

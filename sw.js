@@ -7,7 +7,7 @@
  */
 const VERSION = "__V__";
 const CACHE = "zygos-" + VERSION;
-const CORE = ["./", "index.html", "crypto.html", "markets.html", "portfolio.html", "invest.html", "styles.css?v=" + VERSION, "manifest.webmanifest", "icons/icon-192.png"];
+const CORE = ["./", "index.html", "crypto.html", "markets.html", "portfolio.html", "invest.html", "library.html", "styles.css?v=" + VERSION, "manifest.webmanifest", "icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

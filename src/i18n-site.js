@@ -7,6 +7,19 @@ import { LANGS } from "./i18n.js?v=__V__";
 const en = {
   nav_home: "Home", nav_invest: "How to invest", skip: "Skip to content",
 
+  // ---- library (glossary) ----
+  nav_library: "Library", lib_title: "Zygos · Library",
+  lib_eyebrow: "Investing words, explained", lib_h1: "Library",
+  lib_lede: "The words you meet when investing in stocks, funds and crypto, explained in plain language with examples.",
+  lib_searchAria: "Search the library", lib_searchLabel: "Find a term", lib_searchPh: "e.g. dividend, P/E, staking",
+  lib_catsAria: "Categories", lib_azAria: "Jump to letter",
+  lib_cat_all: "All", lib_cat_basics: "Basics", lib_cat_stocks: "Stocks", lib_cat_funds: "Funds & bonds", lib_cat_crypto: "Crypto", lib_cat_risk: "Risk & analysis", lib_cat_trading: "Trading",
+  lib_count: (n) => `${n} terms`, lib_none: "No term matches. Try a shorter word, or ask the help assistant.", lib_clear: "Clear search",
+  lib_example: "Example", lib_related: "See also", lib_inApp: "Where you'll see it in Zygos:", lib_other: "In Greek:",
+  lib_copy: "Copy link", lib_copied: "Link copied",
+  lib_foot: "Definitions are simplified to help you learn; they are not financial advice.",
+  h_c_library: "Library", h_c_libraryTxt: "Investing words for stocks, funds and crypto, from P/E to staking, explained simply with examples.",
+
   // ---- accounts ----
   ac_login: "Log in", ac_signup: "Sign up", ac_account: "Account", ac_logout: "Log out",
   ac_email: "Email", ac_password: "Password", ac_password2: "New password",
@@ -145,6 +158,18 @@ const en = {
 
 const el = {
   nav_home: "Αρχική", nav_invest: "Πώς να επενδύσεις", skip: "Μετάβαση στο περιεχόμενο",
+
+  nav_library: "Βιβλιοθήκη", lib_title: "Zygos · Βιβλιοθήκη",
+  lib_eyebrow: "Οι λέξεις των επενδύσεων, απλά", lib_h1: "Βιβλιοθήκη",
+  lib_lede: "Οι λέξεις που συναντάς όταν επενδύεις σε μετοχές, ταμεία και κρύπτο, εξηγημένες απλά και με παραδείγματα.",
+  lib_searchAria: "Αναζήτηση στη βιβλιοθήκη", lib_searchLabel: "Βρες έναν όρο", lib_searchPh: "π.χ. μέρισμα, P/E, staking",
+  lib_catsAria: "Κατηγορίες", lib_azAria: "Μετάβαση σε γράμμα",
+  lib_cat_all: "Όλα", lib_cat_basics: "Βασικά", lib_cat_stocks: "Μετοχές", lib_cat_funds: "Ταμεία & ομόλογα", lib_cat_crypto: "Κρύπτο", lib_cat_risk: "Κίνδυνος & ανάλυση", lib_cat_trading: "Συναλλαγές",
+  lib_count: (n) => `${n} όροι`, lib_none: "Δεν βρέθηκε όρος. Δοκίμασε μικρότερη λέξη ή ρώτα τον βοηθό.", lib_clear: "Καθαρισμός αναζήτησης",
+  lib_example: "Παράδειγμα", lib_related: "Δες επίσης", lib_inApp: "Πού θα το δεις στο Zygos:", lib_other: "Στα αγγλικά:",
+  lib_copy: "Αντιγραφή συνδέσμου", lib_copied: "Ο σύνδεσμος αντιγράφηκε",
+  lib_foot: "Οι ορισμοί είναι απλοποιημένοι για να μάθεις· δεν αποτελούν επενδυτική συμβουλή.",
+  h_c_library: "Βιβλιοθήκη", h_c_libraryTxt: "Οι λέξεις των επενδύσεων σε μετοχές, ταμεία και κρύπτο, από το P/E ως το staking, απλά και με παραδείγματα.",
 
   ac_login: "Σύνδεση", ac_signup: "Εγγραφή", ac_account: "Λογαριασμός", ac_logout: "Αποσύνδεση",
   ac_email: "Email", ac_password: "Κωδικός", ac_password2: "Νέος κωδικός",

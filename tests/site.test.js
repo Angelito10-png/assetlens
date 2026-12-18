@@ -80,10 +80,10 @@ test("site strings exist in English and Greek with the same parameters", () => {
   assert.equal(LANGS.el.nav_invest, el.nav_invest);
 });
 
-test("every page has the five section links and the account script", () => {
-  for (const [page, current] of [["index.html", "./"], ["crypto.html", "crypto.html"], ["markets.html", "markets.html"], ["portfolio.html", "portfolio.html"], ["invest.html", "invest.html"]]) {
+test("every page has the six section links and the account script", () => {
+  for (const [page, current] of [["index.html", "./"], ["crypto.html", "crypto.html"], ["markets.html", "markets.html"], ["portfolio.html", "portfolio.html"], ["invest.html", "invest.html"], ["library.html", "library.html"]]) {
     const html = readFileSync(new URL("../" + page, import.meta.url), "utf8");
-    for (const target of ["./", "crypto.html", "markets.html", "portfolio.html", "invest.html"]) assert.ok(html.includes(`data-nav="${target}"`), `${page} → ${target}`);
+    for (const target of ["./", "crypto.html", "markets.html", "portfolio.html", "invest.html", "library.html"]) assert.ok(html.includes(`data-nav="${target}"`), `${page} → ${target}`);
     assert.ok(html.includes(`data-nav="${current}" href="${current}" aria-current="page"`), `${page} marks itself`);
     assert.ok(html.includes("src/account.js?v=__V__"), page);
   }
