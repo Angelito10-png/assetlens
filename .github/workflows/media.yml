@@ -29,7 +29,7 @@ jobs:
         run: |
           mkdir _site && cp -r index.html crypto.html markets.html portfolio.html invest.html styles.css src fonts _site/
           sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/*.html _site/src/*.js
-          for f in markets.json news.json backtest.json; do curl -fsS -o _site/$f https://angelito10-png.github.io/assetlens/$f || echo "no $f"; done
+          for f in markets.json news.json backtest.json; do curl -fsS -o _site/$f https://angelito10-png.github.io/${GITHUB_REPOSITORY#*/}/$f || echo "no $f"; done
           (cd _site && python3 -m http.server 8080 >/dev/null 2>&1 &)
           sleep 2
       - name: Screenshots, video and GIF

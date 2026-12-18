@@ -1,0 +1,38 @@
+name: Keep Supabase awake
+# Free Supabase projects pause after about a week with no traffic, which switches off sign-in and the
+# AI help. This job sends one small read to the database every day so the project always counts as active.
+# It fails (and GitHub emails the owner) if the project does not answer, for example because it is paused.
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write # only to keep this schedule switched on (see the last step)
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the database
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then echo "No Supabase variables: nothing to ping"; exit 0; fi
+          url="${SUPABASE_URL%/}/rest/v1/user_data?select=user_id&limit=1"
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" "$url" || echo 000)
+            echo "Attempt $i: HTTP $code"
+            # 2xx, or 401/403 from row-level security, means the database answered.
+            case "$code" in 2??|401|403) echo "Supabase is awake"; exit 0;; esac
+            sleep 20
+          done
+          echo "::error::Supabase did not answer (HTTP $code). It may be paused: restore it at https://supabase.com/dashboard"
+          exit 1
+      - name: Keep this schedule switched on
+        # GitHub turns off scheduled workflows in repositories with no commits for 60 days; re-enabling it on
+        # every run keeps the daily ping going while the portfolio is not being worked on.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/keepalive.yml/enable" || echo "Could not re-enable (not critical)"
