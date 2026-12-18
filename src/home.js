@@ -1,4 +1,4 @@
-/** Home page: what AssetLens does, its sections, how to use it. Static text from i18n-site.js. */
+/** Home page: what Zygos does, its sections, how to use it. Static text from i18n-site.js. */
 import { t, getLang } from "./i18n.js?v=__V__";
 import "./i18n-markets.js?v=__V__";
 import { $, el, initChrome } from "./ui.js?v=__V__";

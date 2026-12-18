@@ -118,8 +118,8 @@ export const KB = [
     en: ["Why does diversification matter?", "Spreading money across many companies, sectors, countries and asset types means one bad investment can't sink the whole portfolio. Owning NVDA next to a Nasdaq fund that already holds it adds overlap, not diversification; the portfolio analyst flags this."],
     el: ["Γιατί μετράει η διασπορά;", "Όταν μοιράζεις τα χρήματα σε πολλές εταιρείες, κλάδους, χώρες και είδη επενδύσεων, μία κακή επιλογή δεν βουλιάζει όλο το χαρτοφυλάκιο. Αν έχεις NVDA δίπλα σε ένα ταμείο Nasdaq που ήδη την κατέχει, προσθέτεις επικάλυψη, όχι διασπορά· ο αναλυτής χαρτοφυλακίου το επισημαίνει."] },
   { id: "advice", k: "should i buy sell recommend advice invest now αγορασω πουλησω συμβουλη να παρω αξιζει",
-    en: ["Should I buy this?", "AssetLens doesn't tell anyone to buy or sell. It shows how well an asset fits a profile today and why, so you can judge for yourself. Scores don't predict prices. For decisions about your own money, consider a licensed financial adviser."],
-    el: ["Να το αγοράσω;", "Το AssetLens δεν λέει σε κανέναν να αγοράσει ή να πουλήσει. Δείχνει πόσο ταιριάζει μια επένδυση σε ένα προφίλ σήμερα και γιατί, για να κρίνεις μόνος σου. Οι βαθμοί δεν προβλέπουν τιμές. Για αποφάσεις με τα δικά σου χρήματα, σκέψου έναν αδειοδοτημένο σύμβουλο."] },
+    en: ["Should I buy this?", "Zygos doesn't tell anyone to buy or sell. It shows how well an asset fits a profile today and why, so you can judge for yourself. Scores don't predict prices. For decisions about your own money, consider a licensed financial adviser."],
+    el: ["Να το αγοράσω;", "Το Zygos δεν λέει σε κανέναν να αγοράσει ή να πουλήσει. Δείχνει πόσο ταιριάζει μια επένδυση σε ένα προφίλ σήμερα και γιατί, για να κρίνεις μόνος σου. Οι βαθμοί δεν προβλέπουν τιμές. Για αποφάσεις με τα δικά σου χρήματα, σκέψου έναν αδειοδοτημένο σύμβουλο."] },
 ];
 
 /** Lower case, no Greek accents, letters and digits only. */

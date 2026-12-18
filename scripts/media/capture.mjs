@@ -1,5 +1,5 @@
 /**
- * Screenshots, a demo video and a GIF of AssetLens, for the README and the CV.
+ * Screenshots, a demo video and a GIF of Zygos, for the README and the CV.
  * Runs in GitHub Actions (.github/workflows/media.yml) against a local copy of the site,
  * with live data from the same free APIs the site uses.
  *
@@ -103,7 +103,7 @@ async function video(browser, storageState) {
   const p = await ctx.newPage();
   if (!storageState) await seed(p);
   await p.goto(BASE + "/index.html"); await settle(p, "#homeCards > *");
-  await caption(p, "AssetLens scores crypto, stocks, ETFs and commodities from 1 to 10 for your investor profile");
+  await caption(p, "Zygos scores crypto, stocks, ETFs and commodities from 1 to 10 for your investor profile");
   await sleep(3500); await glide(p, 500); await sleep(1500);
 
   await p.goto(BASE + "/crypto.html?coin=bitcoin&profile=longterm"); await settle(p, "#result .scorecard");
@@ -140,7 +140,7 @@ async function video(browser, storageState) {
   await caption(p, "In English and Greek, light and dark, on desktop and phone");
   await p.click('[data-lang="el"]'); await sleep(1500);
   await p.click('[data-theme-btn="dark"]'); await sleep(2500);
-  await caption(p, "AssetLens · free data, open source, educational, not financial advice");
+  await caption(p, "Zygos · free data, open source, educational, not financial advice");
   await sleep(3500);
   await ctx.close();
 

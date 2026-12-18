@@ -94,5 +94,5 @@ test("ask function retries with a minimal request when Gemini answers 400", asyn
   assert.equal(sent[1].systemInstruction, undefined);
   assert.equal(sent[1].generationConfig, undefined);
   assert.equal(sent[1].contents.length, 1);
-  assert.match(sent[1].contents[0].parts[0].text, /help assistant inside AssetLens[\s\S]*what is FDV\?/);
+  assert.match(sent[1].contents[0].parts[0].text, /help assistant inside Zygos[\s\S]*what is FDV\?/);
 });

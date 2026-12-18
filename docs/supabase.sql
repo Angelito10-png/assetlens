@@ -1,4 +1,4 @@
--- AssetLens accounts: one row of saved settings per user.
+-- Zygos accounts: one row of saved settings per user.
 -- Run in Supabase → SQL Editor → New query → Run. Safe to run again.
 create table if not exists public.user_data (
   user_id uuid primary key references auth.users (id) on delete cascade,

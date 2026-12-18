@@ -10,7 +10,7 @@
  */
 import { t, getLang } from "./i18n.js?v=__V__";
 import "./i18n-site.js?v=__V__";
-import { SUPABASE_URL, SUPABASE_ANON_KEY, accountsEnabled } from "./config.js?v=__V__";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, accountsEnabled, BRAND, MARK_SVG } from "./config.js?v=__V__";
 
 export const SYNC_KEYS = ["pf-holdings", "cs-watchlist", "ms-watchlist", "cs-profile", "dca-plan", "cs-lang", "cs-theme"];
 const SDK = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm";
@@ -274,14 +274,16 @@ export function openAccount(which = "login") {
   if (user && syncState === "error") pullAndMerge().then(() => renderPanel()).catch((e) => { syncState = "error"; syncErr = errText(e); renderPanel(); });
 }
 
-/** Add the account button next to the section links and restore a saved session. */
+/** Add the brand and the account button around the section links, and restore a saved session. */
 export function mountAccount() {
   const nav = document.querySelector("nav.sections");
   if (!nav || document.getElementById("acctBtn")) return;
   const bar = h("div", { class: "topbar" });
   nav.replaceWith(bar);
   btn = h("button", { type: "button", id: "acctBtn", class: "acct-btn", "aria-haspopup": "dialog" });
-  bar.append(nav, btn);
+  const brand = h("a", { class: "brand", href: "./" }, h("span", { class: "brand-name" }, BRAND));
+  brand.insertAdjacentHTML("afterbegin", MARK_SVG);
+  bar.append(brand, nav, btn);
   dlg = h("dialog", { class: "quiz ac-dlg", "aria-labelledby": "acTitle" }, h("div", { class: "quiz-card ac-card" }));
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   document.body.append(dlg);
