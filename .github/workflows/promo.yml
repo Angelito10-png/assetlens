@@ -1,0 +1,37 @@
+name: Promo screenshots
+# Opens the live site in a real browser with open internet and commits raw screenshots
+# (Greek and English, desktop and phone) to promo-raw/ on the same branch, for promo videos and posts.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["scripts/promo/**", ".github/workflows/promo.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: promo-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  promo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm i --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null || true
+      - name: Screenshots of the live site
+        run: node scripts/promo/shoot.mjs https://zygos-app.vercel.app promo-raw
+      - name: Commit the results to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add promo-raw
+          git diff --cached --quiet && echo "Nothing changed" && exit 0
+          git commit -m "Update promo screenshots"
+          git push origin HEAD:${GITHUB_REF_NAME}
