@@ -3,6 +3,7 @@
  * Pure functions only: no DOM, no network. Everything here is unit-tested in tests/engine.test.js.
  */
 import { t } from "./i18n.js?v=__V__";
+import "./i18n-insights.js?v=__V__";
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 // linear map of x from [x0,x1] onto [0,10]; works with x0 > x1 for "lower is better"
@@ -15,8 +16,10 @@ const usd = (v) => (v && typeof v === "object" ? num(v.usd) : num(v));
 /**
  * Normalise a CoinGecko /coins/{id} payload (optionally merged with a /coins/markets row)
  * and optional GitHub stats from api.js into one flat object the factors read.
+ * `extra` carries the optional DeFi usage record (defi.json) and the contract safety report (security.js).
  */
-function normalize(info, row, gh) {
+function normalize(info, row, gh, extra) {
+  extra = extra || {};
   info = info || {}; row = row || {};
   const md = info.market_data || {};
   const dev = info.developer_data || {};
@@ -63,6 +66,10 @@ function normalize(info, row, gh) {
     watchlist: num(info.watchlist_portfolio_users),
     categories: (info.categories || []).filter(Boolean),
     updated: info.last_updated || md.last_updated || row.last_updated || null,
+    platforms: info.platforms && typeof info.platforms === "object" ? info.platforms : {},
+    defi: extra.defi || null,
+    defiLoaded: !!extra.defiLoaded,
+    security: extra.security || null,
   };
 }
 
@@ -159,14 +166,40 @@ const FACTORS = [
     if (c.sentimentUp !== null) notes.push(t("n_sentiment", c.sentimentUp.toFixed(0)));
     return { score: avg([[watchS, 0.6], [sentS, 0.4]]), notes, inputs: [[t("i_watch"), fmtNum(c.watchlist)], [t("i_votes"), c.sentimentUp === null ? na : c.sentimentUp.toFixed(0) + "%"]] };
   }),
+  // Real use, from DefiLlama: money people keep in the protocol (TVL) and the fees they pay to use it.
+  // Only DeFi protocols are scored; for blockchains the figures are shown but not scored (see the method notes),
+  // and coins DefiLlama doesn't track are skipped without counting against their data coverage.
+  factor("usage", (c) => {
+    if (c.marketOnly) return { score: null, notes: [t("n_marketOnly")], inputs: [], missing: true };
+    const d = c.defi;
+    if (!d) return { score: null, notes: [t(c.defiLoaded ? "n_noDefi" : "n_defiUnavailable")], inputs: [], na: c.defiLoaded, missing: !c.defiLoaded };
+    const feesY = d.fees1y ?? (d.fees30d !== null && d.fees30d !== undefined ? d.fees30d * 12 : null);
+    const revY = d.rev1y ?? (d.rev30d !== null && d.rev30d !== undefined ? d.rev30d * 12 : null);
+    const pf = feesY > 0 && c.mcap ? c.mcap / feesY : null;
+    const tvlCap = d.tvl && c.mcap ? d.tvl / c.mcap : null;
+    const trend = d.tvl && d.tvl30dAgo ? (d.tvl / d.tvl30dAgo - 1) * 100 : null;
+    const revYield = revY !== null && c.mcap ? (revY / c.mcap) * 100 : null;
+    const inputs = [[t("i_tvl"), fmtBig(d.tvl ?? null)], [t("i_fees1y"), fmtBig(feesY)], [t("i_rev1y"), fmtBig(revY)], [t("i_pf"), pf === null ? na : Math.round(pf).toLocaleString("en-US") + "x"], [t("i_tvlTrend"), fmtPct(trend)]];
+    const notes = [];
+    if (d.tvl) notes.push(t("n_tvl", fmtBig(d.tvl), d.name, tvlCap === null ? null : tvlCap < 0.01 ? "<0.01" : tvlCap.toFixed(2)));
+    if (feesY !== null) notes.push(feesY > 0 ? t("n_fees", fmtBig(feesY), pf === null ? null : Math.round(pf).toLocaleString("en-US")) : t("n_noFees"));
+    if (revYield !== null && revY > 0) notes.push(t("n_revYield", fmtBig(revY), revYield.toFixed(1)));
+    if (trend !== null) notes.push(t("n_tvlTrend", fmtPct(trend)));
+    if (d.kind === "chain") { notes.push(t("n_chainInfo")); return { score: null, notes, inputs, na: true }; }
+    const feeS = feesY === null ? null : feesY <= 0 ? 0 : pf === null ? null : lin(log10(pf), log10(300), log10(8));
+    const revS = revYield === null ? null : lin(revYield, 0, 8);
+    const tvlS = tvlCap === null ? null : lin(log10(tvlCap), log10(0.05), log10(2));
+    const trendS = trend === null ? null : lin(trend, -30, 20);
+    return { score: avg([[feeS, 0.35], [revS, 0.25], [tvlS, 0.25], [trendS, 0.15]]), notes, inputs };
+  }),
 ];
 
 /* Weights per profile. Labels and blurbs follow the current language. */
 const profile = (key, weights) => ({ key, get label() { return t("profile_" + key); }, get blurb() { return t("blurb_" + key); }, weights });
 const PROFILES = {
-  aggressive: profile("aggressive", { size: 10, tokenomics: 15, momentum: 30, stability: 5, development: 20, maturity: 5, community: 15 }),
-  defensive: profile("defensive", { size: 25, tokenomics: 15, momentum: 5, stability: 25, development: 10, maturity: 20, community: 0 }),
-  longterm: profile("longterm", { size: 15, tokenomics: 25, momentum: 5, stability: 10, development: 25, maturity: 15, community: 5 }),
+  aggressive: profile("aggressive", { size: 10, tokenomics: 15, momentum: 25, stability: 5, development: 20, maturity: 5, community: 10, usage: 10 }),
+  defensive: profile("defensive", { size: 25, tokenomics: 15, momentum: 5, stability: 20, development: 10, maturity: 15, community: 0, usage: 10 }),
+  longterm: profile("longterm", { size: 15, tokenomics: 20, momentum: 5, stability: 10, development: 20, maturity: 10, community: 5, usage: 15 }),
 };
 
 function flags(c) {
@@ -182,6 +215,8 @@ function flags(c) {
   if (c.devProvided ? c.commits4w === 0 : !c.repos.length) f.push(["mid", c.devProvided ? t("fl_noActivity") : t("fl_noRepo")]);
   if ((c.categories || []).some((x) => /meme/i.test(x))) f.push(["mid", t("fl_meme")]);
   if ((c.categories || []).some((x) => /stablecoin/i.test(x))) f.push(["info", t("fl_stable")]);
+  // Contract safety (GoPlus): serious and medium findings become flags too.
+  if (c.security) for (const k of c.security.checks) if (k.level === "high" || k.level === "mid") f.push([k.level, t("fl_contract", k.text)]);
   return f;
 }
 
@@ -205,9 +240,13 @@ function score(c, profileKey, customWeights) {
   if (profileKey === "defensive" && c.rank && c.rank > 100) { if (total > 5) caps.push(t("cap_defensive", c.rank)); total = Math.min(total, 5); }
   const noCode = (!c.marketOnly && !c.repos.length && !c.devProvided) || (c.devProvided && c.commits4w === 0 && !c.stars);
   if (profileKey === "longterm" && noCode) { if (total > 6) caps.push(t("cap_longterm")); total = Math.min(total, 6); }
+  const secCap = c.security && c.security.cap;
+  if (secCap) { if (total > secCap) caps.push(t("cap_security", secCap.toFixed(1))); total = Math.min(total, secCap); }
   total = Math.round(total * 10) / 10;
-  const missing = factors.filter((f) => f.score === null && f.weight > 0).map((f) => f.name);
-  const coverage = factors.filter((f) => f.weight > 0).length ? Math.round((used.length / factors.filter((f) => f.weight > 0).length) * 100) : 0;
+  // Factors that don't apply to this coin (na: e.g. DeFi usage for a coin that isn't a DeFi protocol) don't count as missing data.
+  const applicable = factors.filter((f) => f.weight > 0 && !f.na);
+  const missing = applicable.filter((f) => f.score === null).map((f) => f.name);
+  const coverage = applicable.length ? Math.round((used.length / applicable.length) * 100) : 0;
   return { total, raw, factors, caps, missing, coverage, flags: flags(c), profile: p, profileKey };
 }
 
@@ -231,12 +270,16 @@ function sanitizeWeights(w) {
   return out;
 }
 
-/** Encode / decode weights for the URL as seven comma-separated numbers in factor order. */
+/**
+ * Encode / decode weights for the URL as comma-separated numbers in factor order.
+ * Links made before the DeFi usage factor existed carry seven numbers; they still open,
+ * and the missing factor keeps the profile's own weight.
+ */
 const encodeWeights = (w) => FACTORS.map((F) => Math.round(w[F.key] || 0)).join(",");
 function decodeWeights(str) {
   const parts = String(str || "").split(",").map(Number);
-  if (parts.length !== FACTORS.length || parts.some((n) => !Number.isFinite(n) || n < 0) || !parts.some((n) => n > 0)) return null;
-  return Object.fromEntries(FACTORS.map((F, i) => [F.key, parts[i]]));
+  if (parts.length > FACTORS.length || parts.length < 7 || parts.some((n) => !Number.isFinite(n) || n < 0) || !parts.some((n) => n > 0)) return null;
+  return Object.fromEntries(FACTORS.slice(0, parts.length).map((F, i) => [F.key, parts[i]]));
 }
 
 /** [label, key] for a total score. The key is stable across languages. */

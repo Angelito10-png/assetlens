@@ -181,3 +181,32 @@ export function globalMarket() {
 export function fearGreed() {
   return getJson("https://api.alternative.me/fng/?limit=1", { maxAgeMs: 30 * 60_000 });
 }
+
+/* ---------------- DeFi usage (same-origin file built from DefiLlama by GitHub Actions) ---------------- */
+
+let defiPromise = null;
+/** { updated, coins: { [coingeckoId]: record } }, or null when the file is missing (e.g. when running locally). Loaded once per page. */
+export function defiSnapshot() {
+  if (!defiPromise) {
+    defiPromise = fetch("defi.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => (j && typeof j.coins === "object" ? j : null))
+      .catch(() => null);
+  }
+  return defiPromise;
+}
+
+/* ---------------- Contract safety (GoPlus Security, free, no key) ---------------- */
+
+/** GoPlus's token_security record for one contract, or null when GoPlus has none. Cached for 6 hours. */
+export async function tokenSecurity(chainId, address) {
+  if (!/^\d+$/.test(String(chainId)) || !/^0x[0-9a-f]{40}$/.test(address)) return null;
+  const url = `https://api.gopluslabs.io/api/v1/token_security/${chainId}?contract_addresses=${address}`;
+  const j = await getJson(url, { maxAgeMs: 6 * 3600_000 });
+  if (!j || j.code !== 1 || !j.result) {
+    try { sessionStorage.removeItem(url); } catch { /* storage unavailable */ } // don't keep an error answer
+    throw new ApiError("http", (j && j.message) || "GoPlus error");
+  }
+  const r = j.result[address];
+  return r && Object.keys(r).length ? r : null;
+}

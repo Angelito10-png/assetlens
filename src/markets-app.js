@@ -9,6 +9,9 @@ import { STOCKS, ETFS, SECTORS, ETF_CATEGORIES, ETF_FACTS_AS_OF, COMMODITY_SUBS,
 import { loadSnapshot, weeklyBars, cachedBars, getKey, setKey, callsToday, FREE_DAILY_CALLS, PriceError } from "./markets-api.js?v=__V__";
 import { priceStats } from "./prices.js?v=__V__";
 import { showQuote, watchTheme } from "./live-quote.js?v=__V__";
+import { fairValue, zone } from "./fairvalue.js?v=__V__";
+import { shareButton } from "./share.js?v=__V__";
+import "./i18n-insights.js?v=__V__";
 import { fmtBig, fmtPct } from "./engine.js?v=__V__";
 import { QUESTIONS, PROFILE_KEYS, quizResult } from "./quiz.js?v=__V__";
 import { mountRails, loadMarket, refreshFunds, renderMarket, renderGlance, pickSimilar, topRisks } from "./sidebar.js?v=__V__";
@@ -190,7 +193,7 @@ function render() {
   if (customWeights) all.push(["custom", r.total, t("profile_custom")]);
   const card = el("div", { class: "panel scorecard" },
     el("div", { class: "coin-id" }, el("div", { class: "mono-badge" }, c.t.slice(0, 4)), el("div", { style: "text-align:left" }, el("h2", {}, c.name), el("div", { class: "muted mono", style: "font-size:.8rem" }, `${c.t} · ${t("m_kind_" + c.kind)} · ${groupLabel(c)}`))),
-    watchButton(c),
+    el("div", { class: "card-actions" }, watchButton(c), shareButton(() => ({ name: c.name, symbol: c.t, kind: t("m_kind_" + c.kind), score: r.total, vKey, verdict: vText, who, factors: r.factors, url: location.href }))),
     dial(r.total, vKey),
     el("span", { class: "pill v-" + vKey }, t("fitFor", vText, who)),
     r.caps.length ? el("p", { class: "caps" }, ...r.caps) : null,
@@ -222,6 +225,7 @@ function render() {
   $("result").replaceChildren(el("div", { style: "display:grid;gap:20px" },
     el("div", { class: "hero" }, card, right),
     el("div", { class: "viz" }, radarPanel(r), comparePanel(r)),
+    c.kind === "stock" ? fvPanel(c) : null,
     feedPanel(),
     el("section", { class: "panel" }, el("div", { class: "section-head" }, el("h2", {}, t("breakdown")), el("span", { class: "muted", style: "font-size:.82rem" }, t("breakdownNote", !!customWeights, r.profile.label))), ledger),
     el("div", { class: "two" },
@@ -234,6 +238,46 @@ function render() {
         )),
     ),
   ));
+}
+
+/* ---------- fair value (DCF on SEC figures) ---------- */
+const typedPrice = {}; // ticker → price the visitor typed in this visit
+const money = (v) => "$" + (v >= 1000 ? Math.round(v).toLocaleString("en-US") : v.toFixed(2));
+function fvPanel(c) {
+  const head = el("div", { class: "section-head" }, el("h2", {}, t("fv_title")), el("span", { class: "muted", style: "font-size:.82rem" }, t("fv_lede")));
+  const base = fairValue(c);
+  if (!base || !base.ok) return el("section", { class: "panel fv-panel", id: "fvPanel" }, head, el("p", { class: "muted", style: "margin:0" }, t("fv_reason_" + ((base && base.reason) || "noFin"))));
+  const scen = el("div", { class: "fv-scen" },
+    ...[["bear", base.bear], ["base", base.base], ["bull", base.bull]].map(([k, v]) => el("div", { class: k }, el("span", {}, t("fv_" + k)), el("b", {}, money(v)))));
+  const known = c.price !== null && c.price > 0;
+  const input = el("input", { type: "number", inputmode: "decimal", min: "0", step: "0.01", id: "fvPrice", placeholder: t("fv_pricePh"), "aria-describedby": "fvPriceHint" });
+  if (typedPrice[c.t]) input.value = typedPrice[c.t]; else if (known) input.value = c.price.toFixed(2);
+  const out = el("div", { "aria-live": "polite" });
+  const draw = () => {
+    const px = Number(input.value);
+    if (!(px > 0)) { out.replaceChildren(); return; }
+    const fv = fairValue(c, px), z = zone(fv, px);
+    const lo = Math.min(fv.bear, px) * 0.9, hi = Math.max(fv.bull, px) * 1.05;
+    const pos = (v) => `${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`;
+    out.replaceChildren(
+      el("div", { class: "fv-bar", role: "img", "aria-label": `${t("fv_price")} ${money(px)}; ${t("fv_bear")} ${money(fv.bear)}, ${t("fv_base")} ${money(fv.base)}, ${t("fv_bull")} ${money(fv.bull)}` },
+        el("div", { class: "track" }), el("i", { class: "tick", style: `left:${pos(fv.bear)}` }), el("i", { class: "tick base", style: `left:${pos(fv.base)}` }), el("i", { class: "tick", style: `left:${pos(fv.bull)}` }),
+        el("span", { class: "px", style: `left:${pos(px)}` }, money(px))),
+      el("p", { class: "fv-verdict" }, fv.upside >= 0 ? t("fv_upside", fv.upside.toFixed(0)) : t("fv_downside", Math.abs(fv.upside).toFixed(0)), " ", el("span", { class: "muted", style: "font-weight:400" }, t("zone_" + z))),
+    );
+  };
+  input.addEventListener("input", () => { typedPrice[c.t] = input.value; draw(); });
+  draw();
+  const notes = [
+    t("fv_basis_" + base.basis, fmtBig(base.cash0)),
+    t("fv_assumptions", base.growth.toFixed(1), base.discount, base.terminal),
+    base.netCash ? t("fv_netCash", fmtBig(Math.abs(base.netCash)), base.netCash > 0) : null,
+  ].filter(Boolean);
+  return el("section", { class: "panel fv-panel", id: "fvPanel" }, head, scen,
+    el("label", { class: "fv-price" }, el("b", {}, t("fv_price")), input, el("span", { class: "muted", id: "fvPriceHint", style: "font-size:.8rem" }, known && !typedPrice[c.t] ? t("fv_priceFromKey") : t("fv_priceHint"))),
+    out,
+    el("ul", { class: "fv-notes" }, ...notes.map((n) => el("li", {}, n))),
+    el("details", {}, el("summary", {}, t("fv_how")), el("p", {}, t("fv_method")), el("p", {}, t("fv_caveat"))));
 }
 
 function pricesNote() {
