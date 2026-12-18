@@ -8,6 +8,7 @@ import { t, getLang } from "./i18n.js?v=__V__";
 import { STOCKS, ETFS, SECTORS, ETF_CATEGORIES, ETF_FACTS_AS_OF, COMMODITY_SUBS, stockByTicker, etfByTicker, isCommodity } from "./universe.js?v=__V__";
 import { loadSnapshot, weeklyBars, cachedBars, getKey, setKey, callsToday, FREE_DAILY_CALLS, PriceError } from "./markets-api.js?v=__V__";
 import { priceStats } from "./prices.js?v=__V__";
+import { showQuote, watchTheme } from "./live-quote.js?v=__V__";
 import { fmtBig, fmtPct } from "./engine.js?v=__V__";
 import { QUESTIONS, PROFILE_KEYS, quizResult } from "./quiz.js?v=__V__";
 import { mountRails, loadMarket, refreshFunds, renderMarket, renderGlance, pickSimilar, topRisks } from "./sidebar.js?v=__V__";
@@ -90,6 +91,7 @@ async function analyze(tkArg) {
   compare = compare.filter((x) => x.t !== tk && kindOf(x.t) === kind);
   current = { t: tk, kind, c: assetWith(tk), px: { status: "loading" } };
   $("coin").value = `${tk} · ${nameOf(tk)}`;
+  showQuote(tk, nameOf(tk));
   renderWeights(); render(); writeUrl();
   status("loading", t("m_loadingPx"));
   const px = await loadPrices(tk);
@@ -447,12 +449,13 @@ function relabel() {
   applyStatic();
   renderMarket();
   $("profNote").textContent = M.KINDS.stock.profiles[profile()].blurb;
-  renderMenuNav(); renderMethod(); renderKey(); renderWeights();
+  renderMenuNav(); renderMethod(); renderKey(); renderWeights(); showQuote();
   if ($("quiz").open) renderQuiz();
   render(); writeUrl();
 }
 async function init() {
   initChrome(relabel);
+  watchTheme();
   mountRails();
   loadMarket({ funds: false });
   const openKey = () => { if (location.hash === "#keyPanel") { $("keyPanel").open = true; $("keyPanel").scrollIntoView({ block: "start" }); } };
