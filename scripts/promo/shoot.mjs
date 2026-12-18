@@ -45,6 +45,10 @@ async function run(browser, lang, device, price) {
   const ctx = await browser.newContext(phone
     ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: lang === "el" ? "el-GR" : "en-US" }
     : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: lang === "el" ? "el-GR" : "en-US" });
+  // The help button floats over every panel: hide it except in the help-assistant shots
+  await ctx.addInitScript(() => addEventListener("DOMContentLoaded", () => {
+    if (!sessionStorage.getItem("promo-fab")) { const st = document.createElement("style"); st.textContent = ".hb-fab{display:none!important}"; document.head.append(st); }
+  }));
   const p = await ctx.newPage();
   await p.goto(BASE + "/index.html");
   await p.evaluate((l) => { localStorage.setItem("cs-theme", "light"); localStorage.setItem("cs-lang", l); }, lang);
@@ -96,6 +100,7 @@ async function run(browser, lang, device, price) {
   await top(); await shot("crypto-top");
   await shot("crypto-full", null, { fullPage: true });
   await parts("crypto-longterm");
+  await shot("crypto-card", "#result .scorecard");
   for (const prof of ["aggressive", "defensive"]) {
     await p.click(`label:has(#p-${prof})`); await sleep(1500);
     await shot(`crypto-${prof}-hero`, "#result .hero");
@@ -142,12 +147,14 @@ async function run(browser, lang, device, price) {
   await top(); await shot("library-search");
 
   // Help assistant
+  await p.evaluate(() => sessionStorage.setItem("promo-fab", "1"));
   await p.goto(q(`/crypto.html?coin=${COIN}&profile=longterm`)); await settle(p, "#result .scorecard");
   await p.click(".hb-fab"); await sleep(600);
   await p.fill(".hb-in", lang === "el" ? "Τι είναι το FDV;" : "What does FDV mean?"); await p.press(".hb-in", "Enter"); await sleep(2500);
   await shot("helper"); await shot("helper-panel", ".hb-panel");
 
   // Dark theme
+  await p.evaluate(() => sessionStorage.removeItem("promo-fab"));
   await p.evaluate(() => localStorage.setItem("cs-theme", "dark"));
   await p.goto(q(`/crypto.html?coin=${COIN}&profile=longterm`)); await settle(p, "#result .scorecard"); await sleep(3000);
   await top(); await shot("dark-crypto-top");

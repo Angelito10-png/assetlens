@@ -26,8 +26,6 @@ jobs:
           npx playwright install --with-deps chromium
           sudo apt-get install -y -qq fonts-noto-color-emoji >/dev/null || true
       - name: Screenshots of the live site
-        env:
-          PROMO_PARTS: profile
         run: node scripts/promo/shoot.mjs https://zygos-app.vercel.app promo-raw
       - name: Commit the results to this branch
         run: |
