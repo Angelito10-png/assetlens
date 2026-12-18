@@ -30,8 +30,8 @@ test("help: search finds the right entry in both languages, accents or not", () 
 });
 
 test("helpbot: page names and the safe answer format", () => {
-  assert.equal(pageKey("/assetlens/"), "home");
-  assert.equal(pageKey("/assetlens/markets.html"), "markets");
+  assert.equal(pageKey("/zygos/"), "home");
+  assert.equal(pageKey("/zygos/markets.html"), "markets");
   assert.equal(pageKey("/x/unknown.html"), "home");
   const b = parseAnswer("**P/E** is price ÷ earnings.\nIt compares value.\n\n- one **two**\n- three\n1. a\n2. b\n<script>x</script>");
   assert.equal(b[0].type, "p"); assert.deepEqual(b[0].items[0][0], { b: true, text: "P/E" });

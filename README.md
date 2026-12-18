@@ -4,10 +4,10 @@
 
 **Understand an investment before you make it.** Zygos scores cryptocurrencies, US stocks, ETFs and commodity funds from 1 to 10 for *your* investor profile (aggressive, defensive or long-term), and explains every point of the score. It also checks a whole portfolio with a rule-based analyst, tests whether its own scores worked in the past, and teaches investing strategies with a calculator and a backtest.
 
-**[Live demo](https://angelito10-png.github.io/assetlens/)** · **[75-second video](docs/media/demo.mp4)** · English and Greek · light and dark · desktop and phone
+**[Live demo](https://angelito10-png.github.io/zygos/)** · **[75-second video](docs/media/demo.mp4)** · English and Greek · light and dark · desktop and phone
 
-[![Tests](https://github.com/Angelito10-png/assetlens/actions/workflows/ci.yml/badge.svg)](https://github.com/Angelito10-png/assetlens/actions/workflows/ci.yml)
-[![Deploy](https://github.com/Angelito10-png/assetlens/actions/workflows/pages.yml/badge.svg)](https://github.com/Angelito10-png/assetlens/actions/workflows/pages.yml)
+[![Tests](https://github.com/Angelito10-png/zygos/actions/workflows/ci.yml/badge.svg)](https://github.com/Angelito10-png/zygos/actions/workflows/ci.yml)
+[![Deploy](https://github.com/Angelito10-png/zygos/actions/workflows/pages.yml/badge.svg)](https://github.com/Angelito10-png/zygos/actions/workflows/pages.yml)
 
 ![Zygos in use: scoring a coin, switching profiles, the factor breakdown and the score backtest](docs/media/demo.gif)
 
@@ -94,7 +94,7 @@ The scoring engines are pure functions with no DOM or network access, so every r
 ## How to run it
 
 ```bash
-git clone https://github.com/Angelito10-png/assetlens.git && cd assetlens
+git clone https://github.com/Angelito10-png/zygos.git && cd zygos
 npm test     # 81 unit tests, Node 20+
 npm start    # serves the site at http://localhost:3000
 ```
@@ -273,7 +273,7 @@ Log in and sign up use [Supabase](https://supabase.com) (free tier): email and p
 
 1. Create a free project at supabase.com.
 2. In **SQL Editor**, run [`docs/supabase.sql`](docs/supabase.sql). It creates the table, grants signed-in users access to it (newer projects no longer do this automatically) and adds the row-level security policies. It is safe to run again.
-3. In **Authentication → URL Configuration**, set the Site URL to the address of the site (for the demo, `https://angelito10-png.github.io/assetlens/`) and add the same address to the redirect URLs.
+3. In **Authentication → URL Configuration**, set the Site URL to the address of the site (for the demo, `https://angelito10-png.github.io/zygos/`) and add the same address to the redirect URLs.
 4. Optionally, in **Authentication → Sign In / Providers → Email**, turn off "Confirm email" so new accounts can log in at once (the free plan sends only a few emails an hour).
 5. In **Project Settings → API**, copy the project URL and the anon (or publishable) key, and add them to the GitHub repository as **variables** (Settings → Secrets and variables → Actions → Variables) named `SUPABASE_URL` and `SUPABASE_ANON_KEY`. The deploy job writes them into `src/config.js`.
 
