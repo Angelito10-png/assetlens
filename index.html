@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zygos · Understand an investment before you make it</title>
+<meta name="description" content="Zygos scores crypto, US stocks, ETFs and commodities from 1 to 10 for your investor profile, checks your portfolio and helps you plan monthly investing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%231a1814' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v16M7.5 20.5h9M3.5 7h17M3.5 7 1.5 13M3.5 7l2 6M20.5 7l-2 6M20.5 7l2 6'/%3E%3C/g%3E%3Cpath fill='%232a3d9e' d='M1 13h5a2.5 2.5 0 0 1-5 0zM18 13h5a2.5 2.5 0 0 1-5 0z'/%3E%3Ccircle cx='12' cy='3.5' r='1.8' fill='%232a3d9e'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f2ede3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13120f" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zygos">
+<meta property="og:title" content="Zygos · Understand an investment before you make it">
+<meta property="og:description" content="Zygos scores crypto, US stocks, ETFs and commodities from 1 to 10 for your investor profile, checks your portfolio and helps you plan monthly investing.">
+<meta property="og:url" content="https://zygos-app.vercel.app/">
+<meta property="og:image" content="https://zygos-app.vercel.app/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zygos: a 1 to 10 score for crypto, stocks and ETFs, explained factor by factor">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Zygos · Understand an investment before you make it">
+<meta name="twitter:description" content="Zygos scores crypto, US stocks, ETFs and commodities from 1 to 10 for your investor profile, checks your portfolio and helps you plan monthly investing.">
+<meta name="twitter:image" content="https://zygos-app.vercel.app/icons/og.png">
+<meta name="twitter:image:alt" content="Zygos: a 1 to 10 score for crypto, stocks and ETFs, explained factor by factor">
+<link rel="preload" href="fonts/commissioner-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/literata-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/commissioner-greek-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=59930ef">
+<script>try{var th=localStorage.getItem("cs-theme");if(th==="light"||th==="dark")document.documentElement.dataset.theme=th;}catch(e){}</script>
+<script>/* old crypto links (?coin=…) now live on crypto.html */if(/[?&](coin|vs|w)=/.test(location.search))location.replace("crypto.html"+location.search+location.hash);</script>
+</head>
+<body>
+<a class="skip" href="#content" data-i18n="skip">Skip to content</a>
+<div class="wrap home">
+  <nav class="sections" data-i18n-aria="navAria" aria-label="Sections">
+    <a data-nav="./" href="./" aria-current="page" data-i18n="nav_home">Home</a>
+    <a data-nav="crypto.html" href="crypto.html" data-i18n="nav_crypto">Crypto</a>
+    <a data-nav="markets.html" href="markets.html" data-i18n="nav_markets">Stocks &amp; ETFs</a>
+    <a data-nav="portfolio.html" href="portfolio.html" data-i18n="nav_portfolio">Portfolio</a>
+    <a data-nav="invest.html" href="invest.html" data-i18n="nav_invest">How to invest</a>
+    <a data-nav="library.html" href="library.html" data-i18n="nav_library">Library</a>
+  </nav>
+  <header class="top" id="content" tabindex="-1">
+    <div></div>
+    <div class="top-side">
+      <div class="toggles">
+        <div class="tgl" role="group" data-i18n-aria="language" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+          <button type="button" data-lang="el" aria-pressed="false" lang="el">ΕΛ</button>
+        </div>
+        <div class="tgl" role="group" data-i18n-aria="theme" aria-label="Theme">
+          <button type="button" data-theme-btn="system" aria-pressed="true" data-i18n-aria="themeSystem" aria-label="System" title="System"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg></button>
+          <button type="button" data-theme-btn="light" aria-pressed="false" data-i18n-aria="themeLight" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg></button>
+          <button type="button" data-theme-btn="dark" aria-pressed="false" data-i18n-aria="themeDark" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="home-hero">
+    <div class="eyebrow" data-i18n="h_eyebrow">Investment research, made simple</div>
+    <h1 data-i18n="h_h1">Understand an investment before you make it</h1>
+    <p class="hero-lede" data-i18n="h_lede">Zygos scores cryptocurrencies, US stocks, ETFs and commodities from 1 to 10 for the kind of investor you are, and shows you exactly why. Then it checks your whole portfolio and helps you plan how to invest.</p>
+    <div class="hero-cta">
+      <a class="btn primary" data-nav="markets.html" href="markets.html" data-i18n="h_ctaStart">Score an asset</a>
+      <a class="btn ghost" data-nav="invest.html" href="invest.html" data-i18n="h_ctaPlan">Plan monthly investing</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="hSec">
+    <h2 id="hSec" class="sec-h" data-i18n="h_secTitle">What you can do</h2>
+    <div class="cards" id="homeCards"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="hHow">
+    <h2 id="hHow" data-i18n="h_howTitle">How to use it</h2>
+    <ol class="steps" id="homeSteps"></ol>
+  </section>
+
+  <section aria-labelledby="hTrust">
+    <h2 id="hTrust" class="sec-h" data-i18n="h_trustTitle">Why you can trust the numbers</h2>
+    <div class="cards three" id="homeTrust"></div>
+  </section>
+
+  <section class="panel acct-cta">
+    <div>
+      <h2 data-i18n="h_acctTitle">Save your work</h2>
+      <p class="muted" data-i18n="h_acctTxt">Create a free account to keep your portfolio, watchlists and plans on any device. Without one, everything stays in this browser.</p>
+    </div>
+    <button type="button" class="primary" data-account="signup" data-i18n="h_acctBtn">Create an account</button>
+  </section>
+
+  <p class="foot"><span data-i18n="h_foot">Zygos is a portfolio project and an analysis aid, not financial advice. Scores describe how well an asset fits a profile today; they do not predict prices.</span> <a href="https://github.com/Angelito10-png/zygos" target="_blank" rel="noopener" data-i18n="sourceCode">Source code</a></p>
+</div>
+<script type="module" src="src/home.js?v=59930ef"></script>
+<script type="module" src="src/account.js?v=59930ef"></script>
+<script type="module" src="src/pwa.js?v=59930ef"></script>
+<script type="module" src="src/helpbot.js?v=59930ef"></script>
+</body>
+</html>
