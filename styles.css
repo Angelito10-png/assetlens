@@ -577,7 +577,9 @@ section.panel, .panel.rail-card { border-top: 2px solid var(--ink); }
 .topbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 28px; padding-bottom: 12px; border-bottom: 3px double var(--ink); }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; }
 .brand-mark { width: 28px; height: 28px; flex: none; }
-.brand-wedge { fill: var(--accent); }
+.brand-tile { fill: var(--ink); }
+.brand-lines { stroke: var(--bg); }
+.brand-wedge { fill: #2a3d9e; }
 .brand-name { font-family: var(--f-display); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1; }
 .brand:hover .brand-name { color: var(--accent); }
 .topbar .sections, .sections { background: transparent; border: 0; padding: 0; gap: 2px; border-radius: 0; }

@@ -9,15 +9,18 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const font = (f) => `url(file://${root}fonts/${f})`;
-const MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="#1a1814" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v16M7.5 20.5h9M3.5 7h17M3.5 7 1.5 13M3.5 7l2 6M20.5 7l-2 6M20.5 7l2 6"/></g><path fill="#2a3d9e" d="M1 13h5a2.5 2.5 0 0 1-5 0zM18 13h5a2.5 2.5 0 0 1-5 0z"/><circle cx="12" cy="3.5" r="1.8" fill="#2a3d9e"/></svg>`;
+const MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="8" fill="#1a1814"/><g fill="none" stroke="#f2ede3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 14v32M23 48h18M12 20h40"/><path d="M12 20 7.5 33M12 20l4.5 13M52 20l-4.5 13M52 20l4.5 13" stroke-width="2.2"/></g><path fill="#2a3d9e" d="M6 33h12a6 6 0 0 1-12 0zM46 33h12a6 6 0 0 1-12 0z"/><circle cx="32" cy="13" r="3.4" fill="#2a3d9e"/></svg>`;
+// the balance alone, for icons whose whole square is the dark tile
+const GLYPH = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 60 60"><g fill="none" stroke="#f2ede3" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 14v32M23 48h18M12 20h40"/><path d="M12 20 7.5 33M12 20l4.5 13M52 20l-4.5 13M52 20l4.5 13" stroke-width="2.2"/></g><path fill="#2a3d9e" d="M6 33h12a6 6 0 0 1-12 0zM46 33h12a6 6 0 0 1-12 0z"/><circle cx="32" cy="13" r="3.4" fill="#2a3d9e"/></svg>`;
 const FONTS = `
 @font-face { font-family: Literata; font-weight: 200 900; src: ${font("literata-latin-wght-normal.woff2")}; }
 @font-face { font-family: Commissioner; font-weight: 100 900; src: ${font("commissioner-latin-wght-normal.woff2")}; }
 @font-face { font-family: JBM; font-weight: 100 800; src: ${font("jetbrains-mono-latin-wght-normal.woff2")}; }
 * { margin: 0; box-sizing: border-box; } body { background: #f2ede3; }`;
 
-const icon = (size, pad) => `<style>${FONTS} body { width:${size}px; height:${size}px; display:grid; place-items:center; }</style>
-<div style="width:${size - 2 * pad}px;height:${size - 2 * pad}px">${MARK.replace("<svg ", '<svg width="100%" height="100%" ')}</div>`;
+// full-bleed dark square with the balance inside (the platform rounds the corners)
+const icon = (size, pad) => `<style>${FONTS} body { width:${size}px; height:${size}px; display:grid; place-items:center; background:#1a1814; }</style>
+<div style="width:${size - 2 * pad}px;height:${size - 2 * pad}px">${GLYPH.replace("<svg ", '<svg width="100%" height="100%" ')}</div>`;
 
 const og = `<style>${FONTS}
 body { width:1200px; height:630px; padding:32px; font-family: Commissioner, sans-serif; color:#1a1814; }
