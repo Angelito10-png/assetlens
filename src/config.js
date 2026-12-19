@@ -1,7 +1,7 @@
 /** The app's name, shown in the top bar. */
 export const BRAND = "Zygos";
 /** Its mark: a balance scale (zygos, ζυγός), weighing risk against return. */
-export const MARK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" class="brand-mark"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v16M7.5 20.5h9M3.5 7h17M3.5 7 1.5 13M3.5 7l2 6M20.5 7l-2 6M20.5 7l2 6"/></g><path class="brand-wedge" d="M1 13h5a2.5 2.5 0 0 1-5 0zM18 13h5a2.5 2.5 0 0 1-5 0z"/><circle cx="12" cy="3.5" r="1.6" class="brand-wedge"/></svg>';
+export const MARK_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true" class="brand-mark"><rect x="2" y="2" width="60" height="60" rx="6" class="brand-tile"/><g fill="none" class="brand-lines" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 14v32M23 48h18M12 20h40"/><path d="M12 20 7.5 33M12 20l4.5 13M52 20l-4.5 13M52 20l4.5 13" stroke-width="1.6"/></g><path class="brand-wedge" d="M6 33h12a6 6 0 0 1-12 0zM46 33h12a6 6 0 0 1-12 0z"/><circle cx="32" cy="13" r="3" class="brand-wedge"/></svg>';
 
 /**
  * Account settings. The deploy job fills these from the repository variables
